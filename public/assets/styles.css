@@ -48,6 +48,11 @@ html {
   scroll-behavior: smooth;
 }
 
+html, body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
 body {
   margin: 0;
   font-family: var(--font-sans);
@@ -73,6 +78,8 @@ code {
   padding: 2px 6px;
   border-radius: 4px;
   color: var(--ink);
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 h1, h2, h3, h4 {
@@ -81,6 +88,7 @@ h1, h2, h3, h4 {
   letter-spacing: -0.025em;
   color: var(--ink);
   line-height: 1.18;
+  overflow-wrap: break-word;
 }
 
 p {
@@ -96,6 +104,7 @@ p {
   font-size: 12px;
   color: var(--ink-muted);
   margin-top: 4px;
+  overflow-wrap: anywhere;
 }
 
 .eyebrow-text {
@@ -1101,15 +1110,20 @@ p {
     height: auto;
     border-right: none;
     border-bottom: 1px solid var(--border);
+    padding: 16px;
   }
   .admin-nav {
     flex-direction: row;
     flex-wrap: wrap;
+    gap: 6px;
   }
   .admin-nav-btn {
     width: auto;
+    padding: 8px 10px;
+    font-size: 13px;
   }
   .admin-main {
+    min-width: 0;
     padding: 20px 16px 48px;
   }
   .site-nav {
@@ -1121,5 +1135,89 @@ p {
   .kv-grid {
     grid-template-columns: 1fr;
     gap: 4px;
+  }
+}
+
+@media (max-width: 640px) {
+  .container {
+    padding: 0 16px;
+  }
+  .site-header-inner {
+    padding: 12px 16px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .header-actions {
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .header-actions .btn {
+    padding: 7px 11px;
+    font-size: 12.5px;
+  }
+  .hero-section {
+    padding: 32px 0 28px;
+  }
+  .hero-title {
+    font-size: 28px;
+    line-height: 1.15;
+  }
+  .hero-lead {
+    font-size: 15.5px;
+  }
+  .scanner-box, .deadlines-panel, .scan-result-panel, .panel, .passport-card, .passport-hero {
+    padding: 16px;
+  }
+  .scanner-form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .scanner-form .btn {
+    width: 100%;
+    white-space: normal;
+  }
+  .deadline-item {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .kpi-grid, .scan-kpi-strip {
+    grid-template-columns: 1fr;
+  }
+  .passport-topbar-inner {
+    padding: 12px 16px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .passport-topbar-inner nav {
+    flex-wrap: wrap;
+    gap: 10px !important;
+  }
+  .passport-shell {
+    margin: 16px auto 40px;
+    padding: 0 14px;
+  }
+  .passport-admin-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .passport-admin-card img {
+    align-self: flex-start;
+  }
+  .data-table-wrap {
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
+  }
+  .data-table th, .data-table td {
+    padding: 9px 8px;
+    font-size: 12.5px;
+  }
+  .btn {
+    white-space: normal;
+    text-align: center;
+  }
+  .toast {
+    left: 14px;
+    right: 14px;
+    bottom: 14px;
   }
 }
