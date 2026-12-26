@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KredoPass — Lieferanten-Nachweisportal (kein Login nötig)</title>
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+  <header class="passport-topbar">
+    <div class="passport-topbar-inner">
+      <a href="/" class="brand-mark">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>KredoPass Lieferanten-Portal</span>
+      </a>
+      <span class="chip chip-ok">DSGVO EU-Upload · SHA-256 protokolliert</span>
+    </div>
+  </header>
+
+  <main class="passport-shell">
+    <section id="supplier-loading" class="passport-card">
+      <p class="muted">Lade Lieferanten-Anfrage…</p>
+    </section>
+
+    <section id="supplier-error" class="passport-card hidden">
+      <h2>Link nicht gültig</h2>
+      <p id="supplier-error-msg" class="muted" style="margin-top:8px;"></p>
+    </section>
+
+    <section id="supplier-content" class="hidden" style="display:flex; flex-direction:column; gap:16px;">
+      <article class="passport-card">
+        <p class="eyebrow-text">Compliance-Nachweisanforderung (GPSR / EUDR / DPP)</p>
+        <h1 id="sup-headline" style="font-size:24px; margin-bottom:8px;">—</h1>
+        <p id="sup-subtitle" class="muted" style="font-size:14px;"></p>
+        <div id="sup-products-chips" class="status-strip" style="margin-top:14px;"></div>
+      </article>
+
+      <article id="supplier-form-card" class="passport-card">
+        <h2>Pflichtdaten &amp; Zertifikat übermitteln</h2>
+        <form id="supplier-submit-form" class="form-stack">
+          <div class="two-col-admin">
+            <div>
+              <label for="f-mfg-name" class="field-label">Herstellername (GPSR Art. 9)</label>
+              <input id="f-mfg-name" name="manufacturerName" type="text" class="input" required />
+            </div>
+            <div>
+              <label for="f-mfg-email" class="field-label">Elektronische Kontaktadresse / E-Mail</label>
+              <input id="f-mfg-email" name="manufacturerEmail" type="email" class="input" required />
+            </div>
+          </div>
+
+          <div>
+            <label for="f-mfg-addr" class="field-label">Vollständige Postanschrift des Herstellers</label>
+            <input id="f-mfg-addr" name="manufacturerAddress" type="text" class="input" placeholder="Straße Nr., PLZ Ort, Land" required />
+          </div>
+
+          <div>
+            <label for="f-eu-rp" class="field-label">EU-Verantwortliche Person (zwingend bei Hersteller außerhalb der EU)</label>
+            <input id="f-eu-rp" name="euResponsiblePerson" type="text" class="input" placeholder="Firmenname, EU-Adresse &amp; E-Mail" />
+          </div>
+
+          <div class="two-col-admin">
+            <div>
+              <label for="f-dds" class="field-label">EUDR DDS-Referenznummer (falls relevant)</label>
+              <input id="f-dds" name="eudrDdsReference" type="text" class="input" placeholder="z. B. EU-DDS-2026-DE-..." />
+            </div>
+            <div>
+              <label for="f-origin" class="field-label">Herkunftsland / Charge</label>
+              <input id="f-origin" name="eudrOriginCountry" type="text" class="input" placeholder="z. B. Österreich / Lot-Nr." />
+            </div>
+          </div>
+
+          <div>
+            <label for="f-safety" class="field-label">Warn- &amp; Sicherheitshinweise</label>
+            <textarea id="f-safety" name="safetyWarnings" class="textarea" placeholder="Sicherheitshinweise, CE-/Batterie-Hinweise oder Pflegevorgaben"></textarea>
+          </div>
+
+          <div>
+            <label for="f-file" class="field-label">Nachweis-PDF anhängen (Zertifikat, CE-Erklärung, EUDR-Beleg — optional)</label>
+            <input id="f-file" name="file" type="file" class="input" accept=".pdf,.txt,.jpg,.png" />
+          </div>
+
+          <div>
+            <button type="submit" id="btn-sup-submit" class="btn btn-primary">Verbindlich übermitteln</button>
+          </div>
+        </form>
+      </article>
+
+      <article id="supplier-success-card" class="passport-card hidden">
+        <span class="chip chip-ok" style="margin-bottom:10px;">Erfolgreich übermittelt</span>
+        <h2>Vielen Dank! Ihre Nachweise wurden sicher archiviert.</h2>
+        <p id="sup-success-msg" class="muted" style="margin-top:8px;"></p>
+        <p class="mono-subtle" id="sup-success-hash" style="margin-top:10px;"></p>
+      </article>
+    </section>
+
+    <footer class="passport-footer">
+      <p>
+        Bereitgestellt über <strong>KredoPass</strong> (EU-Hosting, DSGVO &amp; nDSG) ·
+        Verkaufen Sie selbst Produkte in der EU?
+        <a href="/check/gpsr-shopify">Kostenloser 30-Sekunden-Check für Ihren Online-Shop →</a>
+      </p>
+    </footer>
+  </main>
+
+  <script src="/assets/supplier.js" defer></script>
+</body>
+</html>

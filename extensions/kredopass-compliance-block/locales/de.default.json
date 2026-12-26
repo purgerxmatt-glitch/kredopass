@@ -1,0 +1,12 @@
+{
+  "kredopass": {
+    "heading": "Produktsicherheit (GPSR) & EU-Produktpass",
+    "gpsr_title": "Hersteller- & Sicherheitsangaben (VO (EU) 2023/988)",
+    "manufacturer": "Hersteller",
+    "address": "Anschrift",
+    "contact": "Kontakt",
+    "eu_rp": "EU-Verantwortliche Person",
+    "safety": "Sicherheitshinweise",
+    "open_passport": "Digitalen Produktpass & Nachweise ansehen"
+  }
+}

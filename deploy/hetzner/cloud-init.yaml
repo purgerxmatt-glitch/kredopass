@@ -1,0 +1,126 @@
+#cloud-config
+# ==============================================================================
+# KredoPass — Zero-Terminal Hetzner Cloud Auto-Installer (cloud-init)
+#
+# WIE BENUTZEN (0 % Linux-Wissen nötig!):
+# 1. Bei Hetzner Cloud -> "Server hinzufügen" -> Ubuntu 24.04 -> CX22 (Nürnberg/Falkenstein)
+# 2. Ganz unten das Feld "Cloud config" aufklappen
+# 3. Diesen gesamten Text dort einfügen (nur die 4 Werte ganz unten unter "DEINE WERTE" ersetzen!)
+# 4. Auf "Erstellen & Kaufen" klicken -> 3 Minuten warten -> KredoPass läuft live mit HTTPS!
+# ==============================================================================
+
+package_update: true
+package_upgrade: true
+packages:
+  - ca-certificates
+  - curl
+  - gnupg
+  - git
+  - ufw
+  - jq
+  - openssl
+
+write_files:
+  - path: /usr/local/bin/kredopass-bootstrap.sh
+    permissions: '0755'
+    content: |
+      #!/usr/bin/env bash
+      set -euo pipefail
+
+      # ======= DEINE 4 WERTE (VOR DEM EINFÜGEN BEI HETZNER ERSETZEN) =======
+      APP_DOMAIN="app.kredopass.com"
+      SUPPORT_EMAIL="support@kredopass.com"
+      REPO_URL="https://github.com/DEIN-BENUTZER/kredopass.git"
+      SHOPIFY_API_KEY="DEIN_SHOPIFY_CLIENT_ID"
+      SHOPIFY_API_SECRET="DEIN_SHOPIFY_CLIENT_SECRET"
+      # Optional: AI_PROVIDER="mistral" und Mistral-Key eintragen (oder "local" lassen)
+      AI_PROVIDER="local"
+      AI_API_KEY=""
+      # =====================================================================
+
+      # 0. 2 GB Swap anlegen (wichtig für flüssigen Docker-Build auf CPX02 mit 1 GB RAM)
+      if [ ! -f /swapfile ]; then
+        fallocate -l 2G /swapfile
+        chmod 600 /swapfile
+        mkswap /swapfile
+        swapon /swapfile
+        echo '/swapfile none swap sw 0 0' >> /etc/fstab
+      fi
+
+      # 1. Firewall (nur SSH, HTTP, HTTPS)
+      ufw default deny incoming
+      ufw default allow outgoing
+      ufw allow 22/tcp
+      ufw allow 80/tcp
+      ufw allow 443/tcp
+      ufw --force enable
+
+      # 2. Docker installieren
+      if ! command -v docker >/dev/null 2>&1; then
+        install -m 0755 -d /etc/apt/keyrings
+        curl -fsSL https://download.docker.com/linux/ubuntu/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+        chmod a+r /etc/apt/keyrings/docker.gpg
+        echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "$VERSION_CODENAME") stable" \
+          > /etc/apt/sources.list.d/docker.list
+        apt-get update -y
+        apt-get install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin
+      fi
+
+      # 3. KredoPass-Code laden
+      mkdir -p /opt/kredopass /opt/kredopass-backups
+      if [ ! -d /opt/kredopass/.git ]; then
+        git clone "${REPO_URL}" /opt/kredopass
+      fi
+
+      # 4. Sichere Zufalls-Passwörter automatisch erzeugen & .env schreiben
+      DB_PASS=$(openssl rand -hex 20)
+      ENC_KEY=$(openssl rand -hex 32)
+      INBOUND_SECRET=$(openssl rand -hex 24)
+
+      cat <<EOF > /opt/kredopass/.env
+      NODE_ENV=production
+      PORT=3000
+      APP_DOMAIN=${APP_DOMAIN}
+      APP_URL=https://${APP_DOMAIN}
+      PUBLIC_PASSPORT_BASE_URL=https://${APP_DOMAIN}/p
+      SUPPORT_EMAIL=${SUPPORT_EMAIL}
+      POSTGRES_USER=kredopass
+      POSTGRES_PASSWORD=${DB_PASS}
+      POSTGRES_DB=kredopass
+      DATABASE_URL=postgres://kredopass:${DB_PASS}@postgres:5432/kredopass
+      UPLOAD_DIR=/app/uploads
+      APP_ENCRYPTION_KEY=${ENC_KEY}
+      SHOPIFY_API_KEY=${SHOPIFY_API_KEY}
+      SHOPIFY_API_SECRET=${SHOPIFY_API_SECRET}
+      SHOPIFY_API_VERSION=2026-10
+      SHOPIFY_SCOPES=read_products,write_products,read_content,write_content,read_metaobjects,write_metaobjects
+      AI_PROVIDER=${AI_PROVIDER}
+      AI_API_KEY=${AI_API_KEY}
+      AI_MODEL=mistral-small-latest
+      AI_BASE_URL=https://api.mistral.ai/v1
+      INBOUND_VAULT_DOMAIN=docs.${APP_DOMAIN#app.}
+      INBOUND_WEBHOOK_SECRET=${INBOUND_SECRET}
+      ENABLE_DEMO_MODE=true
+      EOF
+      chmod 600 /opt/kredopass/.env
+
+      # 5. Tägliches automatisches Datenbank-Backup um 02:30 Uhr
+      cat <<'BKP' > /usr/local/bin/kredopass-backup.sh
+      #!/usr/bin/env bash
+      set -euo pipefail
+      STAMP=$(date +%Y-%m-%d_%H%M)
+      cd /opt/kredopass
+      set -a && source .env && set +a
+      docker compose exec -T postgres pg_dump -U "${POSTGRES_USER}" "${POSTGRES_DB}" \
+        | gzip > "/opt/kredopass-backups/kredopass_${STAMP}.sql.gz"
+      find /opt/kredopass-backups -name "*.sql.gz" -mtime +30 -delete
+      BKP
+      chmod +x /usr/local/bin/kredopass-backup.sh
+      (crontab -l 2>/dev/null | grep -v kredopass-backup.sh; echo "30 2 * * * /usr/local/bin/kredopass-backup.sh") | crontab -
+
+      # 6. KredoPass + PostgreSQL 16 + Caddy Auto-HTTPS starten
+      cd /opt/kredopass
+      docker compose up -d --build
+
+runcmd:
+  - /usr/local/bin/kredopass-bootstrap.sh > /var/log/kredopass-bootstrap.log 2>&1

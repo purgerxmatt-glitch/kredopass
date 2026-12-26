@@ -1,0 +1,60 @@
+services:
+  caddy:
+    image: caddy:2.9-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      - APP_DOMAIN=${APP_DOMAIN:-app.kredopass.com}
+      - TLS_EMAIL=${SUPPORT_EMAIL:-support@kredopass.com}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - kredopass
+
+  kredopass:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - DATABASE_URL=postgres://${POSTGRES_USER:-kredopass}:${POSTGRES_PASSWORD:-change_me_strong}@postgres:5432/${POSTGRES_DB:-kredopass}
+      - UPLOAD_DIR=/app/uploads
+    volumes:
+      - kredopass_uploads:/app/uploads
+      - kredopass_data:/app/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+    expose:
+      - "3000"
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER:-kredopass}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-change_me_strong}
+      - POSTGRES_DB=${POSTGRES_DB:-kredopass}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-kredopass} -d ${POSTGRES_DB:-kredopass}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  caddy_data:
+  caddy_config:
+  postgres_data:
+  kredopass_uploads:
+  kredopass_data:

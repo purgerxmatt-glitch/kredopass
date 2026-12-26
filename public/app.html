@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KredoPass Admin — EU Compliance &amp; Produktpass Autopilot</title>
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <div>
+        <div class="admin-brand-wrap">
+          <a href="/" class="brand-mark">
+            <span class="brand-dot" aria-hidden="true"></span>
+            <span>KredoPass</span>
+          </a>
+          <div id="sidebar-shop-name" class="admin-shop-label">Wird geladen…</div>
+        </div>
+
+        <nav class="admin-nav" aria-label="App-Navigation">
+          <button type="button" class="admin-nav-btn is-active" data-tab="overview" id="tab-btn-overview">
+            <span>Übersicht</span>
+            <span id="nav-score-badge" class="nav-count">—</span>
+          </button>
+          <button type="button" class="admin-nav-btn" data-tab="findings" id="tab-btn-findings">
+            <span>EmpCo &amp; Risiken</span>
+            <span id="nav-findings-badge" class="nav-count">0</span>
+          </button>
+          <button type="button" class="admin-nav-btn" data-tab="agent" id="tab-btn-agent">
+            <span>Dokumenten-Agent</span>
+            <span id="nav-evidence-badge" class="nav-count">0</span>
+          </button>
+          <button type="button" class="admin-nav-btn" data-tab="passports" id="tab-btn-passports">
+            <span>QR-Produktpässe</span>
+            <span id="nav-passports-badge" class="nav-count">0</span>
+          </button>
+          <button type="button" class="admin-nav-btn" data-tab="billing" id="tab-btn-billing">
+            <span>Tarife &amp; Setup</span>
+            <span id="nav-plan-badge" class="nav-count">Free</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="admin-sidebar-foot">
+        <div id="sidebar-chain-status">SHA-256 Chain: Prüft…</div>
+        <a href="/" class="btn btn-quiet btn-sm">Zum 30s Web-Scanner</a>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <div id="demo-banner" class="demo-banner hidden">
+        <span><strong>Interaktive Demo-Sandbox:</strong> Alle Aktionen (1-Klick EmpCo-Fix, PDF-Agent, Lieferanten-Link, QR-Pass &amp; SHA-256 Audit-ZIP) funktionieren live.</span>
+        <a href="/supplier/demo-voltcraft-2027" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Lieferanten-Portal testen</a>
+      </div>
+
+      <div id="review-prompt-banner" class="panel hidden" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:14px 18px; margin-bottom:20px;">
+        <span style="font-size:13.5px; color:var(--ink-secondary);">
+          Hilft dir KredoPass im Alltag? Wenn du 30 Sekunden Zeit hast, freuen wir uns über dein ehrliches Feedback im Shopify App Store.
+        </span>
+        <div style="display:flex; gap:8px;">
+          <a id="btn-leave-review" href="#" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Ehrliches Feedback geben</a>
+          <button type="button" id="btn-dismiss-review" class="btn btn-quiet btn-sm">Ausblenden</button>
+        </div>
+      </div>
+
+      <header class="admin-topbar">
+        <div>
+          <h1 id="page-title">EU Compliance Übersicht</h1>
+          <p id="page-subtitle" class="muted" style="font-size:13.5px; margin-top:4px;">
+            EmpCo (2024/825) · GPSR (2023/988) · EUDR (2027) · EU-Batteriepass (18.02.2027)
+          </p>
+        </div>
+        <div class="admin-topbar-actions">
+          <button type="button" id="btn-rescan-catalog" class="btn btn-secondary btn-sm">Katalog neu scannen</button>
+          <a href="/api/app/audit-export.zip" id="btn-download-audit" class="btn btn-primary btn-sm">SHA-256 Audit-ZIP laden</a>
+        </div>
+      </header>
+
+      <!-- TAB 1: OVERVIEW -->
+      <section id="tab-overview" class="tab-view">
+        <div class="kpi-grid" id="overview-kpis"></div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Katalog-Status (schlimmste Risiken zuerst)</h2>
+            <span class="muted" style="font-size:13px;">Klick auf Produktpass öffnet die öffentliche QR-Seite</span>
+          </div>
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Produkt</th>
+                  <th>Score</th>
+                  <th>EmpCo</th>
+                  <th>GPSR</th>
+                  <th>EUDR 2027</th>
+                  <th>DPP / Akku</th>
+                  <th>Aktion</th>
+                </tr>
+              </thead>
+              <tbody id="overview-products-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Kryptografisches Audit-Protokoll (SHA-256 Hash-Chain)</h2>
+            <span id="audit-chain-pill" class="chip chip-ok">Integrität geprüft</span>
+          </div>
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Zeitpunkt (UTC)</th>
+                  <th>Aktion</th>
+                  <th>Akteur</th>
+                  <th>SHA-256 Hash</th>
+                </tr>
+              </thead>
+              <tbody id="audit-log-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: EMPCO & FINDINGS -->
+      <section id="tab-findings" class="tab-view hidden">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Erkannte Abmahn- &amp; Pflicht-Risiken</h2>
+            <div style="display:flex; gap:8px;">
+              <select id="findings-filter-family" class="select" style="width:auto; padding:6px 10px;">
+                <option value="all">Alle Regelwerke</option>
+                <option value="empco">EmpCo Green Claims</option>
+                <option value="gpsr">GPSR Produktsicherheit</option>
+                <option value="eudr">EUDR Entwaldung</option>
+                <option value="dpp">DPP / Batteriepass</option>
+              </select>
+            </div>
+          </div>
+          <div id="findings-container" class="findings-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: DOCUMENT AGENT & SUPPLIER MAGIC LINKS -->
+      <section id="tab-agent" class="tab-view hidden">
+        <div class="two-col-admin">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Lieferanten-PDF / Nachweis hochladen</h2>
+              <span id="ai-engine-badge" class="chip chip-neutral">EU-Agent</span>
+            </div>
+            <p class="muted" style="font-size:13.5px; margin-bottom:14px;">
+              Lade ein Lieferanten-PDF (Zertifikat, EUDR-Bestätigung, Datenblatt) hoch oder füge Text ein. Der Agent extrahiert Hersteller, DDS-Nummer &amp; Ablaufdatum und ordnet passende Produkte automatisch zu.
+            </p>
+            <form id="evidence-upload-form" class="form-stack">
+              <div>
+                <label for="ev-supplier-name" class="field-label">Lieferant / Hersteller (optional)</label>
+                <input id="ev-supplier-name" type="text" class="input" placeholder="z. B. AlpenRösterei GmbH" />
+              </div>
+              <div>
+                <label for="ev-product-select" class="field-label">Ziel-Produkt (leer lassen für Auto-Matching)</label>
+                <select id="ev-product-select" class="select">
+                  <option value="">Automatisch anhand PDF zuordnen</option>
+                </select>
+              </div>
+              <div>
+                <label for="ev-file-input" class="field-label">PDF / Dokument hochladen</label>
+                <input id="ev-file-input" type="file" class="input" accept=".pdf,.txt,.csv,.json" />
+              </div>
+              <div>
+                <label for="ev-text-input" class="field-label">Oder Nachweis-Text direkt einfügen (schneller Test)</label>
+                <textarea id="ev-text-input" class="textarea" placeholder="z. B. Manufacturer: AlpenRösterei GmbH, DDS Ref: EU-DDS-2026-CO-77120, Origin: Kolumbien, Valid until: 2028-06-30"></textarea>
+              </div>
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button type="submit" id="btn-upload-evidence" class="btn btn-primary">Mit Agent extrahieren</button>
+                <button type="button" id="btn-fill-sample-eudr" class="btn btn-quiet btn-sm">Beispiel-EUDR-Text füllen</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Lieferanten-Magic-Link (ohne Login)</h2>
+            </div>
+            <p class="muted" style="font-size:13.5px; margin-bottom:14px;">
+              Sende deinem Lieferanten einen einmaligen Upload-Link. Der Lieferant trägt Hersteller, EU-Verantwortlichen &amp; EUDR-DDS-Nummer direkt ein – ohne Shopify-Zugang.
+            </p>
+            <form id="magic-link-form" class="form-stack">
+              <div>
+                <label for="ml-supplier-name" class="field-label">Lieferantenname</label>
+                <input id="ml-supplier-name" type="text" class="input" placeholder="z. B. Colombia Coffee Imports GmbH" required />
+              </div>
+              <div>
+                <label for="ml-supplier-email" class="field-label">E-Mail (optional zur Doku)</label>
+                <input id="ml-supplier-email" type="email" class="input" placeholder="compliance@lieferant.eu" />
+              </div>
+              <div>
+                <label for="ml-product-select" class="field-label">Betroffenes Produkt</label>
+                <select id="ml-product-select" class="select"></select>
+              </div>
+              <button type="submit" class="btn btn-secondary">Magic-Link generieren</button>
+            </form>
+
+            <div style="margin-top:20px; border-top:1px solid var(--border); padding-top:14px;">
+              <h3 style="font-size:14px; margin-bottom:10px;">Aktive Lieferanten-Links</h3>
+              <div id="supplier-links-list" class="form-stack"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Prüf-Warteschlange &amp; Archivierte Nachweise (Human-in-the-Loop)</h2>
+            <span class="muted" style="font-size:13px;">Freigabe synchronisiert Daten direkt in Shopify-Metafelder</span>
+          </div>
+          <div id="evidence-list" class="findings-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: QR PRODUCT PASSPORTS -->
+      <section id="tab-passports" class="tab-view hidden">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Digitale Produktpässe &amp; Druckfertige QR-Codes</h2>
+            <a href="/api/app/audit-export.zip" class="btn btn-secondary btn-sm">Komplettes 5-Jahres-Archiv (ZIP)</a>
+          </div>
+          <p class="muted" style="font-size:13.5px; margin-bottom:18px;">
+            Jedes Produkt erhält eine öffentliche, 5-sprachige Produktpass-Seite (GS1-kompatibel) sowie einen druckfertigen SVG/PNG QR-Code für Verpackung, Etikett und Shopify-Produktseite.
+          </p>
+          <div id="passports-grid" class="passport-grid"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: BILLING & HETZNER/SHOPIFY SETUP -->
+      <section id="tab-billing" class="tab-view hidden">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>KredoPass Tarife (Shopify Billing API)</h2>
+            <span id="current-plan-pill" class="chip chip-ok">Aktiver Tarif: —</span>
+          </div>
+          <div id="billing-plans-grid" class="pricing-grid"></div>
+        </div>
+
+        <div class="two-col-admin">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Hintergrund-Wächter &amp; E-Mail-Vault</h2>
+            </div>
+            <div class="form-stack">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+                <div>
+                  <strong>Wöchentlicher + Webhook-Katalog-Wächter</strong>
+                  <p class="muted" style="font-size:13px;">Prüft neue/geänderte Produkte automatisch auf EmpCo-, GPSR- &amp; EUDR-Lücken.</p>
+                </div>
+                <label style="display:inline-flex; align-items:center; gap:8px; cursor:pointer;">
+                  <input type="checkbox" id="toggle-watcher" />
+                  <span style="font-weight:600; font-size:13.5px;">Aktiv</span>
+                </label>
+              </div>
+              <div style="padding-top:12px; border-top:1px solid var(--border);">
+                <span class="field-label">Persönliche E-Mail-Weiterleitungsadresse (PDF-Inbox)</span>
+                <code id="vault-email-display" style="display:block; padding:9px 12px; font-size:13px;">—</code>
+                <p class="muted" style="font-size:12.5px; margin-top:6px;">
+                  Leite Lieferanten-Mails mit PDF-Zertifikaten einfach an diese Adresse weiter – der Dokumenten-Agent extrahiert sie automatisch.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Shopify 2026/2027 &amp; Hetzner Technik-Status</h2>
+            </div>
+            <dl class="kv-grid" id="tech-diagnostics"></dl>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/assets/admin.js" defer></script>
+</body>
+</html>

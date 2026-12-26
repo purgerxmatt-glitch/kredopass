@@ -1,0 +1,44 @@
+# Shopify App Configuration — KredoPass (2026/2027 Security Compliant)
+# Run `shopify app deploy` once linked to your Shopify Partner account.
+
+client_id = "REPLACE_WITH_SHOPIFY_CLIENT_ID"
+name = "KredoPass: EU Compliance & DPP"
+application_url = "https://app.kredopass.com/app"
+embedded = true
+handle = "kredopass-eu-compliance"
+
+[build]
+automatically_update_urls_on_dev = true
+include_config_on_deploy = true
+
+[webhooks]
+api_version = "2026-10"
+
+  [[webhooks.subscriptions]]
+  topics = [ "app/uninstalled" ]
+  uri = "/api/webhooks/app-uninstalled"
+
+  [[webhooks.subscriptions]]
+  topics = [ "products/create", "products/update" ]
+  uri = "/api/webhooks/products"
+
+  [[webhooks.subscriptions]]
+  compliance_topics = [ "customers/data_request", "customers/redact", "shop/redact" ]
+  uri = "/api/webhooks/compliance"
+
+[access_scopes]
+# Minimal scopes — zero customer PII required (faster Shopify review & higher merchant trust)
+scopes = "read_products,write_products,read_content,write_content,read_metaobjects,write_metaobjects"
+
+[auth]
+redirect_urls = [
+  "https://app.kredopass.com/api/auth/callback"
+]
+
+[app_proxy]
+url = "https://app.kredopass.com/proxy/passport"
+subpath = "kredopass"
+prefix = "apps"
+
+[pos]
+embedded = false

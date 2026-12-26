@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KredoPass — EU Compliance, EmpCo Green Claims, GPSR, EUDR &amp; Produktpass für Shopify</title>
+  <meta name="description" content="Prüfe deinen Shopify-Shop in 30 Sekunden auf EU-Abmahnrisiken (EmpCo 2024/825, GPSR, EUDR 2027 &amp; EU-Batteriepass). KI-Lieferanten-Agent, QR-Produktpässe &amp; SHA-256 Audit-Archiv – gehostet in der EU." />
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a href="/" class="brand-mark">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>KredoPass</span>
+      </a>
+      <nav class="site-nav" aria-label="Hauptnavigation">
+        <a href="#scanner">30s Risiko-Check</a>
+        <a href="/check">Branchen-Checks</a>
+        <a href="#preise">Preise</a>
+        <a href="/p/kp-voltcraft-lmt-500wh">Beispiel-Produktpass</a>
+      </nav>
+      <div class="header-actions">
+        <a href="/app?demo=1" class="btn btn-secondary btn-sm" id="nav-demo-btn">Live-Admin-Demo</a>
+        <a href="#install" class="btn btn-primary btn-sm">Shopify App testen</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero-section" id="scanner">
+      <div class="container">
+        <div class="hero-grid">
+          <div>
+            <p class="eyebrow-text">EU-Hosting · Zero-JS Storefront · Shopify GraphQL 2026-10</p>
+            <h1 class="hero-title">EU-Compliance &amp; Produktpässe auf Autopilot für deinen Shopify-Shop.</h1>
+            <p class="hero-lead">
+              Scanne deinen Shop in 30 Sekunden auf verbotene Green Claims (EmpCo), fehlende GPSR-Herstellerangaben sowie EUDR- und Batteriepass-Pflichten 2027. Lieferanten-PDFs reinwerfen – unsere Agents erledigen Extraktion, Produktpass &amp; SHA-256-Prüfarchiv im Hintergrund.
+            </p>
+
+            <div class="scanner-box">
+              <form id="public-scan-form" class="scanner-form">
+                <label for="scan-url-input" class="hidden">Shop-URL</label>
+                <input
+                  id="scan-url-input"
+                  type="text"
+                  class="input"
+                  placeholder="z. B. mein-shopify-shop.de"
+                  autocomplete="url"
+                  required
+                />
+                <button type="submit" id="scan-submit-btn" class="btn btn-primary">
+                  Shop prüfen
+                </button>
+              </form>
+              <div class="preset-row">
+                <span>Sofort testen ohne eigene URL:</span>
+                <button type="button" class="preset-btn" data-preset="demo://kaffee-roesterei">Kaffee-Rösterei (EmpCo + EUDR)</button>
+                <button type="button" class="preset-btn" data-preset="demo://ebike-shop">E-Bike Shop (Batteriepass 2027)</button>
+                <button type="button" class="preset-btn" data-preset="demo://holz-manufaktur">Holz-Manufaktur (GPSR + EUDR)</button>
+              </div>
+              <p id="scan-error" class="muted hidden" style="color: var(--danger); margin-top: 10px; font-size: 13.5px;"></p>
+            </div>
+          </div>
+
+          <aside class="deadlines-panel" aria-label="EU Pflichttermine 2026–2027">
+            <h2>Aktuelle EU-Stichtage für Onlineshops</h2>
+            <ul class="deadline-list">
+              <li class="deadline-item">
+                <span class="deadline-date">AKTIV</span>
+                <div>
+                  <strong>GPSR (VO (EU) 2023/988)</strong>
+                  <span>Hersteller, Postanschrift &amp; EU-Verantwortlicher auf jeder Produktseite.</span>
+                </div>
+              </li>
+              <li class="deadline-item">
+                <span class="deadline-date">27.09.2026</span>
+                <div>
+                  <strong>EmpCo Green Claims (RL 2024/825)</strong>
+                  <span>Verbot von „klimaneutral“, „nachhaltig“ &amp; Eigen-Siegeln ohne anerkannten Nachweis.</span>
+                </div>
+              </li>
+              <li class="deadline-item">
+                <span class="deadline-date">18.02.2027</span>
+                <div>
+                  <strong>EU-Batteriepass (VO 2023/1542)</strong>
+                  <span>Pflicht-QR-Pass für E-Bike-, E-Scooter- (LMT), EV- &amp; Industriebatterien &gt;2 kWh.</span>
+                </div>
+              </li>
+              <li class="deadline-item">
+                <span class="deadline-date">30.06.2027</span>
+                <div>
+                  <strong>EUDR KMU-Frist (VO 2023/1115)</strong>
+                  <span>DDS-Referenznummer &amp; 5-Jahres-Nachweis für Kaffee, Kakao, Holz, Papier &amp; Kautschuk.</span>
+                </div>
+              </li>
+            </ul>
+          </aside>
+        </div>
+
+        <div id="scan-result-panel" class="scan-result-panel hidden" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="section-block" id="ablauf">
+      <div class="container">
+        <div class="section-header">
+          <p class="eyebrow-text">Automatisierung statt Papierkrieg</p>
+          <h2>Drei Schritte – danach überwachen Agents deinen Katalog im Hintergrund</h2>
+          <p>
+            Statt hunderte Felder von Hand einzutippen, liest der KredoPass Dokumenten-Agent bestehende Lieferanten-PDFs aus und schreibt geprüfte Daten direkt in native Shopify-Metafelder.
+          </p>
+        </div>
+        <div class="three-col">
+          <article class="feature-card">
+            <div class="feature-step">01 / SOFORT-SCAN</div>
+            <h3>Abmahnrisiken im gesamten Katalog finden</h3>
+            <p>
+              Automatische Prüfung aller Produkte &amp; Texte auf verbotene EmpCo-Aussagen (mit 1-Klick-Umformulierung &amp; Undo), fehlende GPSR-Felder sowie EUDR-/Batterie-Betroffenheit.
+            </p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-step">02 / DOKUMENTEN-AGENT</div>
+            <h3>Lieferanten-PDFs reinwerfen oder Magic-Link senden</h3>
+            <p>
+              Lade Zertifikate hoch, leite sie an deine Shop-Inbox weiter oder schicke Lieferanten einen Upload-Link ohne Login. KredoPass extrahiert DDS-Nummern, Hersteller &amp; Ablaufdaten.
+            </p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-step">03 / STOREFRONT &amp; AUDIT</div>
+            <h3>Zero-JS Shop-Block, QR-Pass &amp; SHA-256 Archiv</h3>
+            <p>
+              Native Liquid Theme App Extension (0 KB externes JavaScript, kein Lighthouse-Verlust), druckfertige SVG/PNG QR-Produktpässe in 5+ Sprachen und gehashtes Audit-ZIP.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-block" id="preise">
+      <div class="container">
+        <div class="section-header">
+          <p class="eyebrow-text">Transparente Abrechnung über Shopify Billing</p>
+          <h2>Kostenlos starten – zahlen erst bei Automatisierung &amp; Wachstum</h2>
+          <p>14 Tage kostenlos testen in allen bezahlten Tarifen. Jederzeit direkt im Shopify Admin kündbar.</p>
+        </div>
+        <div class="pricing-grid">
+          <article class="price-card">
+            <div>
+              <h3>Free</h3>
+              <div class="price-figure">$0 <small>/ Monat</small></div>
+              <p class="muted" style="font-size: 13px;">Sofort-Check &amp; GPSR-Basis</p>
+              <ul class="price-list">
+                <li>Risiko-Scan bis 50 Produkte</li>
+                <li>GPSR-Block bis 25 Produkte</li>
+                <li>3 KI-PDF-Extraktionen / Monat</li>
+                <li>1 Lieferanten-Magic-Link</li>
+              </ul>
+            </div>
+            <a href="/app?demo=1" class="btn btn-secondary">Im Demo-Admin testen</a>
+          </article>
+
+          <article class="price-card is-featured">
+            <div>
+              <h3>Starter</h3>
+              <div class="price-figure">$29 <small>/ Monat</small></div>
+              <p class="muted" style="font-size: 13px;">Für wachsende EU-Marken</p>
+              <ul class="price-list">
+                <li>Bis 250 Produkte + Weekly Watcher</li>
+                <li>EmpCo 1-Klick-Rewrites mit Undo</li>
+                <li>50 KI-PDF-Extraktionen / Monat</li>
+                <li>QR-Produktpässe &amp; EUDR-Archiv</li>
+                <li>SHA-256 Audit-ZIP Export</li>
+              </ul>
+            </div>
+            <a href="/app?demo=1" class="btn btn-primary">14 Tage testen</a>
+          </article>
+
+          <article class="price-card">
+            <div>
+              <h3>Pro</h3>
+              <div class="price-figure">$79 <small>/ Monat</small></div>
+              <p class="muted" style="font-size: 13px;">Größere Kataloge &amp; Export</p>
+              <ul class="price-list">
+                <li>Bis 2.000 Produkte</li>
+                <li>250 KI-Extraktionen / Monat</li>
+                <li>24 EU-Sprachen im Produktpass</li>
+                <li>Batteriepass-Vorlagen (Feb 2027)</li>
+                <li>Unbegrenzte Lieferanten-Links</li>
+              </ul>
+            </div>
+            <a href="/app?demo=1" class="btn btn-secondary">14 Tage testen</a>
+          </article>
+
+          <article class="price-card">
+            <div>
+              <h3>Agency / Plus</h3>
+              <div class="price-figure">$149 <small>/ Monat</small></div>
+              <p class="muted" style="font-size: 13px;">Shopify Plus &amp; Agenturen</p>
+              <ul class="price-list">
+                <li>Unlimited Produkte &amp; Nachweise</li>
+                <li>1.000 KI-Extraktionen / Monat</li>
+                <li>Multi-Store Vorlagen</li>
+                <li>Prioritäts-Support</li>
+              </ul>
+            </div>
+            <a href="/app?demo=1" class="btn btn-secondary">Im Demo-Admin testen</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-block" id="install">
+      <div class="container">
+        <div class="panel" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:20px; padding:28px;">
+          <div style="max-width:560px;">
+            <h2 style="font-size:22px; margin-bottom:8px;">Direkt mit deinem Shopify-Shop verbinden oder Demo erkunden</h2>
+            <p class="muted">
+              Kein Google-Tracking, EU-Serverstandort (Hetzner Deutschland), minimalste Shopify-Rechte (keine Kundendaten).
+            </p>
+          </div>
+          <form id="shopify-install-form" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+            <input
+              id="install-shop-domain"
+              type="text"
+              class="input"
+              style="width: 260px;"
+              placeholder="mein-shop.myshopify.com"
+            />
+            <button type="submit" class="btn btn-primary">App verbinden</button>
+            <a href="/app?demo=1" class="btn btn-secondary">Demo öffnen</a>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>KredoPass</strong> — EU Compliance &amp; Digital Product Passport Autopilot (EU/Hetzner Edition)
+      </div>
+      <div>
+        <a href="/docs">Dokumentation</a> · <a href="/privacy">Datenschutz</a> · <a href="/terms">AGB &amp; Impressum</a> · <a href="/support">Support</a> · Technisches Tool, keine Rechtsberatung.
+      </div>
+    </div>
+  </footer>
+
+  <script src="/assets/landing.js" defer></script>
+</body>
+</html>
