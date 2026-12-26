@@ -29,6 +29,7 @@ function legalShell(title: string, subtitle: string, bodyHtml: string): string {
         <a href="/docs">Docs</a>
         <a href="/privacy">Privacy</a>
         <a href="/terms">Terms</a>
+        <a href="/impressum">Impressum</a>
         <a href="/support">Support</a>
       </nav>
     </div>
@@ -57,12 +58,12 @@ export function createLegalAndDocsRouter(): Router {
       "Datenschutzerklärung / Privacy Policy (EU-DSGVO & Schweizer nDSG)",
       "EU Hosting (Germany) · Swiss Operator (nDSG) · Zero Customer PII",
       `
-        <p><strong>1. Verantwortlicher / Controller:</strong> [FIRMENNAME / EINZELUNTERNEHMEN], [STRASSE &amp; NR.], [PLZ ORT, SCHWEIZ], E-Mail: <a href="mailto:${esc(supportEmail)}">${esc(supportEmail)}</a>. Die Datenbearbeitung erfolgt gemäß dem Schweizer Bundesgesetz über den Datenschutz (<strong>nDSG / revDSG</strong>) sowie der EU-Datenschutz-Grundverordnung (<strong>DSGVO / GDPR</strong>; EU-Angemessenheitsbeschluss für die Schweiz).</p>
+        <p><strong>1. Verantwortlicher / Controller:</strong> Matthias Purger, Steinstrasse 40, 8106 Adlikon bei Regensdorf, Schweiz, E-Mail: <a href="mailto:${esc(supportEmail)}">${esc(supportEmail)}</a>. Die Datenbearbeitung erfolgt gemäß dem Schweizer Bundesgesetz über den Datenschutz (<strong>nDSG / revDSG</strong>) sowie der EU-Datenschutz-Grundverordnung (<strong>DSGVO / GDPR</strong>; EU-Angemessenheitsbeschluss für die Schweiz).</p>
         <p><strong>2. Datenminimierung (Keine Kundendaten / Zero Customer PII):</strong> KredoPass verarbeitet ausschließlich Produkt-, Lieferanten- und Shop-Metadaten (z. B. Produkttitel, Beschreibungen, SKU/GTIN, Herstellerangaben und hochgeladene Konformitätsnachweise). KredoPass liest oder speichert <strong>keine Endkundendaten</strong> (keine Bestellungen, Namen oder Adressen von Shop-Käufern).</p>
         <p><strong>3. EU-Hosting &amp; Auftragsverarbeitung:</strong> Alle Anwendungsserver und Datenbanken werden ausschließlich in der Europäischen Union (Hetzner Online GmbH, Deutschland) betrieben. Es werden keine Google-Fonts-CDNs und keine Werbe-Tracker eingebunden.</p>
         <p><strong>4. Optionale KI-Dokumentenextraktion:</strong> Wenn ein Händler Lieferanten-PDFs zur automatischen Extraktion hochlädt, werden diese nur zur Auslesung von Produkt- und Herstellerdaten verarbeitet (standardmäßig lokal auf dem EU-Server oder über einen konfigurierten EU-KI-Anbieter wie Mistral AI).</p>
         <p><strong>5. Shopify GDPR Webhooks &amp; Löschung:</strong> KredoPass unterstützt alle obligatorischen Shopify-Datenschutz-Webhooks (<code>customers/data_request</code>, <code>customers/redact</code>, <code>shop/redact</code>). Bei Deinstallation werden API-Tokens sofort ungültig gemacht; bei <code>shop/redact</code> werden alle Shop-Daten vollständig gelöscht.</p>
-        <p><strong>6. Rechte betroffener Personen:</strong> Auskunft, Berichtigung, Löschung und Datenübertragbarkeit gemäß DSGVO Art. 15–20 jederzeit per E-Mail an <a href="mailto:${esc(supportEmail)}">${esc(supportEmail)}</a>.</p>
+        <p><strong>6. Rechte betroffener Personen:</strong> Auskunft, Berichtigung, Löschung und Datenübertragbarkeit gemäß DSGVO Art. 15–20 sowie Schweizer nDSG jederzeit per E-Mail an <a href="mailto:${esc(supportEmail)}">${esc(supportEmail)}</a>.</p>
       `
     );
     res.setHeader("Content-Type", "text/html; charset=utf-8");
@@ -79,7 +80,22 @@ export function createLegalAndDocsRouter(): Router {
         <p><strong>2. Keine Rechtsberatung (Wichtiger Haftungsausschluss):</strong> KredoPass und die enthaltenen KI-gestützten Prüfungen, Formulierungsvorschläge und Vorlagen stellen <strong>keine Rechts-, Steuer- oder Compliance-Beratung</strong> dar. Die rechtliche Verantwortung für die Richtigkeit, Vollständigkeit und Konformität aller veröffentlichten Produktangaben, Umweltbehauptungen und Lieferantennachweise verbleibt ausschließlich beim jeweiligen Händler.</p>
         <p><strong>3. Abrechnung über Shopify Billing:</strong> Alle kostenpflichtigen Tarife werden ausschließlich über die offizielle Shopify Billing API abgerechnet und können jederzeit im Shopify Admin gekündigt oder gewechselt werden.</p>
         <p><strong>4. Verfügbarkeit &amp; Datensicherung:</strong> Wir betreiben tägliche Backups und stellen einen 1-Klick-Export (SHA-256 Audit-ZIP) bereit, damit Händler ihre Nachweise jederzeit lokal archivieren können.</p>
-        <p><strong>5. Kontakt &amp; Impressum:</strong> [FIRMENNAME / NAME], [ADRESSE], [UID / STEUERNUMMER], E-Mail: <a href="mailto:${esc(supportEmail)}">${esc(supportEmail)}</a>.</p>
+        <p><strong>5. Kontakt &amp; Impressum:</strong> Matthias Purger, Steinstrasse 40, 8106 Adlikon bei Regensdorf, Schweiz, E-Mail: <a href="mailto:${esc(supportEmail)}">${esc(supportEmail)}</a>.</p>
+      `
+    );
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    res.send(html);
+  });
+
+  // Dedicated Swiss / DACH Impressum (Art. 3 Abs. 1 lit. s CH-UWG / § 5 DDG)
+  router.get("/impressum", (_req: Request, res: Response) => {
+    const html = legalShell(
+      "Impressum / Legal Notice",
+      "Angaben gemäß Schweizer UWG Art. 3 Abs. 1 lit. s",
+      `
+        <p><strong>Betreiber / Verantwortlicher:</strong><br />Matthias Purger<br />Steinstrasse 40<br />8106 Adlikon bei Regensdorf<br />Schweiz</p>
+        <p><strong>Kontakt:</strong><br />E-Mail: <a href="mailto:${esc(supportEmail)}">${esc(supportEmail)}</a></p>
+        <p><strong>Hinweis (Keine Rechtsberatung):</strong> KredoPass ist ein technisches Software-Werkzeug zur Strukturierung von Produkt- und Nachweisdaten und ersetzt keine Rechts-, Steuer- oder Compliance-Beratung.</p>
       `
     );
     res.setHeader("Content-Type", "text/html; charset=utf-8");

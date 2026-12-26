@@ -68,7 +68,7 @@ function renderCheckHubHtml(): string {
   <footer class="site-footer">
     <div class="container footer-inner">
       <div><strong>KredoPass</strong> — EU Compliance &amp; Digital Product Passport Autopilot</div>
-      <div><a href="/docs">Dokumentation</a> · <a href="/privacy">Datenschutz</a> · <a href="/terms">AGB &amp; Impressum</a> · <a href="/support">Support</a></div>
+      <div><a href="/docs">Dokumentation</a> · <a href="/privacy">Datenschutz</a> · <a href="/terms">AGB</a> · <a href="/impressum">Impressum</a> · <a href="/support">Support</a></div>
     </div>
   </footer>
 </body>
@@ -238,7 +238,7 @@ function renderCheckDetailHtml(page: CheckLandingPage): string {
   <footer class="site-footer">
     <div class="container footer-inner">
       <div><strong>KredoPass</strong> — EU Compliance &amp; Digital Product Passport Autopilot</div>
-      <div><a href="/docs">Dokumentation</a> · <a href="/privacy">Datenschutz</a> · <a href="/terms">AGB &amp; Impressum</a> · <a href="/support">Support</a></div>
+      <div><a href="/docs">Dokumentation</a> · <a href="/privacy">Datenschutz</a> · <a href="/terms">AGB</a> · <a href="/impressum">Impressum</a> · <a href="/support">Support</a></div>
     </div>
   </footer>
 
