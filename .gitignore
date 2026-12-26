@@ -2,6 +2,7 @@ node_modules/
 dist/
 data/
 uploads/
+media/
 .env
 .env.local
 *.sqlite

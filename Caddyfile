@@ -12,8 +12,15 @@
         -Server
     }
 
-    reverse_proxy kredopass:3000 {
-        header_up X-Forwarded-Proto {scheme}
-        header_up X-Real-IP {remote_host}
+    handle /media/* {
+        root * /srv
+        file_server
+    }
+
+    handle {
+        reverse_proxy kredopass:3000 {
+            header_up X-Forwarded-Proto {scheme}
+            header_up X-Real-IP {remote_host}
+        }
     }
 }

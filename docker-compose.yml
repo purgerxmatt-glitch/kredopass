@@ -11,6 +11,7 @@ services:
       - TLS_EMAIL=${SUPPORT_EMAIL:-support@kredopass.com}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./media:/srv/media:ro
       - caddy_data:/data
       - caddy_config:/config
     depends_on:
