@@ -102,6 +102,7 @@ export function createShopifyRouter(deps: ShopifyRoutesDeps): Router {
         config.shopifyApiKey
       );
       if (!verified?.shop || !isValidShopifyDomain(verified.shop.toLowerCase())) {
+        console.warn("[KredoPass] Invalid Shopify session token received on /api/auth/session-exchange");
         res.status(401).json({ error: "Invalid Shopify session token." });
         return;
       }
@@ -153,6 +154,7 @@ export function createShopifyRouter(deps: ShopifyRoutesDeps): Router {
           console.error(`[KredoPass] Initial token-exchange sync failed for ${shop}:`, syncErr);
         }
 
+        console.log(`[KredoPass] Managed install bootstrapped for ${shop} (products=${syncedCount})`);
         res.json({ ok: true, shop, newlyInstalled: true, syncedProducts: syncedCount });
         return;
       }
