@@ -13,15 +13,15 @@ automatically_update_urls_on_dev = true
 api_version = "2026-10"
 
   [[webhooks.subscriptions]]
-  uri = "/api/webhooks/compliance"
+  uri = "https://app.kredopass.com/api/webhooks/compliance"
   compliance_topics = [ "customers/data_request", "customers/redact", "shop/redact" ]
 
   [[webhooks.subscriptions]]
-  uri = "/api/webhooks/app-uninstalled"
+  uri = "https://app.kredopass.com/api/webhooks/app-uninstalled"
   topics = [ "app/uninstalled" ]
 
   [[webhooks.subscriptions]]
-  uri = "/api/webhooks/products"
+  uri = "https://app.kredopass.com/api/webhooks/products"
   topics = [ "products/create", "products/update" ]
 
 [access_scopes]
@@ -39,3 +39,7 @@ embedded = false
 [legal_compliance]
 buyer_privacy_policy_url = "https://app.kredopass.com/privacy"
 buyer_terms_of_service_url = "https://app.kredopass.com/terms"
+
+[network_access]
+allowed_sources = [ ]
+allowed_navigation_hosts = [ "app.kredopass.com" ]

@@ -289,10 +289,12 @@ export function createShopifyRouter(deps: ShopifyRoutesDeps): Router {
     const hmac = String(req.headers["x-shopify-hmac-sha256"] || "");
     const shop = String(req.headers["x-shopify-shop-domain"] || "").toLowerCase();
     const topic = String(req.headers["x-shopify-topic"] || "");
-    const rawBody = (req as Request & { rawBody?: Buffer }).rawBody;
+    const rawBody = (req as Request & { rawBody?: Buffer }).rawBody ?? Buffer.alloc(0);
 
     if (config.shopifyApiSecret) {
-      if (!rawBody || !verifyHmacSha256Base64(rawBody, config.shopifyApiSecret, hmac)) {
+      const valid = Boolean(hmac) && verifyHmacSha256Base64(rawBody, config.shopifyApiSecret, hmac);
+      console.log(`[KredoPass] Webhook ${req.path} topic=${topic || "-"} shop=${shop || "-"} hmacValid=${valid}`);
+      if (!valid) {
         res.status(401).json({ error: "Invalid webhook HMAC signature" });
         return null;
       }

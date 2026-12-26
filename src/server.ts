@@ -26,7 +26,23 @@ export async function createApp(overrideSqlitePath?: string): Promise<{
   const app = express();
   app.disable("x-powered-by");
 
-  // Capture raw request body for Shopify Webhook HMAC SHA-256 verification
+  // Capture raw request body reliably for ALL Shopify webhooks (even empty/non-JSON test payloads)
+  app.use(
+    "/api/webhooks",
+    express.raw({ type: "*/*", limit: "10mb" }),
+    (req: Request, _res: Response, next) => {
+      const raw = Buffer.isBuffer(req.body) ? req.body : Buffer.from("", "utf8");
+      (req as Request & { rawBody?: Buffer }).rawBody = raw;
+      try {
+        req.body = raw.length > 0 ? JSON.parse(raw.toString("utf8")) : {};
+      } catch {
+        req.body = {};
+      }
+      next();
+    }
+  );
+
+  // Capture raw request body for any other JSON routes
   app.use(
     express.json({
       limit: "10mb",
