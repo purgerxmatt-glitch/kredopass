@@ -115,7 +115,7 @@ function renderPillarHtml(page: PillarPage): string {
   <meta name="twitter:title" content="${esc(page.title)}" />
   <meta name="twitter:description" content="${esc(page.metaDescription)}" />
   <meta name="twitter:image" content="${esc(ogImage)}" />
-  <link rel="stylesheet" href="/assets/styles.css?v=2" />
+  <link rel="stylesheet" href="/assets/styles.css?v=3" />
   <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
 </head>
 <body>
@@ -302,7 +302,7 @@ function renderPillarHtml(page: PillarPage): string {
     </div>
   </footer>
 
-  <script src="/assets/landing.js" defer></script>
+  <script src="/assets/landing.js?v=2" defer></script>
 </body>
 </html>`;
 }
@@ -354,7 +354,7 @@ function renderCheckHubHtml(): string {
   <meta name="description" content="Alle kostenlosen 30-Sekunden-Prüfungen & Ratgeber für Shopify-Shops: EmpCo Green Claims, GPSR, EUDR 2027 und EU-Batteriepass (18.02.2027)." />
   <link rel="canonical" href="${esc(canonical)}" />
   <meta property="og:image" content="${esc(ogImage)}" />
-  <link rel="stylesheet" href="/assets/styles.css?v=2" />
+  <link rel="stylesheet" href="/assets/styles.css?v=3" />
 </head>
 <body>
   <header class="site-header">
@@ -465,7 +465,7 @@ function renderCheckDetailHtml(page: CheckLandingPage): string {
   <meta property="og:type" content="website" />
   <meta property="og:image" content="${esc(ogImage)}" />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="stylesheet" href="/assets/styles.css?v=2" />
+  <link rel="stylesheet" href="/assets/styles.css?v=3" />
   <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
 </head>
 <body>
@@ -570,7 +570,7 @@ function renderCheckDetailHtml(page: CheckLandingPage): string {
     </div>
   </footer>
 
-  <script src="/assets/landing.js" defer></script>
+  <script src="/assets/landing.js?v=2" defer></script>
 </body>
 </html>`;
 }

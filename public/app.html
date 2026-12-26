@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>KredoPass Admin — EU Compliance &amp; Produktpass Autopilot</title>
-  <link rel="stylesheet" href="/assets/styles.css?v=2" />
+  <title>KredoPass Admin — EU Compliance &amp; Digital Product Passport Autopilot</title>
+  <link rel="stylesheet" href="/assets/styles.css?v=3" />
 </head>
 <body>
   <div class="admin-layout">
@@ -15,65 +15,75 @@
             <span class="brand-dot" aria-hidden="true"></span>
             <span>KredoPass</span>
           </a>
-          <div id="sidebar-shop-name" class="admin-shop-label">Wird geladen…</div>
+          <div id="sidebar-shop-name" class="admin-shop-label" data-i18n="loading">Wird geladen…</div>
         </div>
 
         <nav class="admin-nav" aria-label="App-Navigation">
           <button type="button" class="admin-nav-btn is-active" data-tab="overview" id="tab-btn-overview">
-            <span>Übersicht</span>
+            <span data-i18n="nav_overview">Übersicht</span>
             <span id="nav-score-badge" class="nav-count">—</span>
           </button>
           <button type="button" class="admin-nav-btn" data-tab="findings" id="tab-btn-findings">
-            <span>EmpCo &amp; Risiken</span>
+            <span data-i18n="nav_findings">EmpCo &amp; Risiken</span>
             <span id="nav-findings-badge" class="nav-count">0</span>
           </button>
           <button type="button" class="admin-nav-btn" data-tab="agent" id="tab-btn-agent">
-            <span>Dokumenten-Agent</span>
+            <span data-i18n="nav_agent">Dokumenten-Agent</span>
             <span id="nav-evidence-badge" class="nav-count">0</span>
           </button>
           <button type="button" class="admin-nav-btn" data-tab="passports" id="tab-btn-passports">
-            <span>QR-Produktpässe</span>
+            <span data-i18n="nav_passports">QR-Produktpässe</span>
             <span id="nav-passports-badge" class="nav-count">0</span>
           </button>
           <button type="button" class="admin-nav-btn" data-tab="billing" id="tab-btn-billing">
-            <span>Tarife &amp; Setup</span>
+            <span data-i18n="nav_billing">Tarife &amp; Setup</span>
             <span id="nav-plan-badge" class="nav-count">Free</span>
           </button>
         </nav>
       </div>
 
       <div class="admin-sidebar-foot">
-        <div id="sidebar-chain-status">SHA-256 Chain: Prüft…</div>
-        <a href="/" class="btn btn-quiet btn-sm">Zum 30s Web-Scanner</a>
+        <div id="sidebar-chain-status">SHA-256 Chain: …</div>
+        <a href="/" class="btn btn-quiet btn-sm" data-i18n="back_scanner">Zum 30s Web-Scanner</a>
       </div>
     </aside>
 
     <main class="admin-main">
       <div id="demo-banner" class="demo-banner hidden">
-        <span><strong>Interaktive Demo-Sandbox:</strong> Alle Aktionen (1-Klick EmpCo-Fix, PDF-Agent, Lieferanten-Link, QR-Pass &amp; SHA-256 Audit-ZIP) funktionieren live.</span>
-        <a href="/supplier/demo-voltcraft-2027" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Lieferanten-Portal testen</a>
+        <span data-i18n="demo_banner_text"><strong>Interaktive Demo-Sandbox:</strong> Alle Aktionen (1-Klick EmpCo-Fix, PDF-Agent, Lieferanten-Link, QR-Pass &amp; SHA-256 Audit-ZIP) funktionieren live.</span>
+        <a href="/supplier/demo-voltcraft-2027" target="_blank" rel="noopener" class="btn btn-secondary btn-sm" data-i18n="demo_portal_btn">Lieferanten-Portal testen</a>
       </div>
 
       <div id="review-prompt-banner" class="panel hidden" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:14px 18px; margin-bottom:20px;">
-        <span style="font-size:13.5px; color:var(--ink-secondary);">
+        <span style="font-size:13.5px; color:var(--ink-secondary);" data-i18n="review_banner_text">
           Hilft dir KredoPass im Alltag? Wenn du 30 Sekunden Zeit hast, freuen wir uns über dein ehrliches Feedback im Shopify App Store.
         </span>
         <div style="display:flex; gap:8px;">
-          <a id="btn-leave-review" href="#" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Ehrliches Feedback geben</a>
-          <button type="button" id="btn-dismiss-review" class="btn btn-quiet btn-sm">Ausblenden</button>
+          <a id="btn-leave-review" href="#" target="_blank" rel="noopener" class="btn btn-secondary btn-sm" data-i18n="review_btn">Ehrliches Feedback geben</a>
+          <button type="button" id="btn-dismiss-review" class="btn btn-quiet btn-sm" data-i18n="dismiss_btn">Ausblenden</button>
         </div>
       </div>
 
       <header class="admin-topbar">
         <div>
           <h1 id="page-title">EU Compliance Übersicht</h1>
-          <p id="page-subtitle" class="muted" style="font-size:13.5px; margin-top:4px;">
+          <p id="page-subtitle" class="muted" style="font-size:13.5px; margin-top:4px;" data-i18n="page_subtitle">
             EmpCo (2024/825) · GPSR (2023/988) · EUDR (2027) · EU-Batteriepass (18.02.2027)
           </p>
         </div>
         <div class="admin-topbar-actions">
-          <button type="button" id="btn-rescan-catalog" class="btn btn-secondary btn-sm">Katalog neu scannen</button>
-          <a href="/api/app/audit-export.zip" id="btn-download-audit" class="btn btn-primary btn-sm">SHA-256 Audit-ZIP laden</a>
+          <div class="lang-switch" role="group" aria-label="Language">
+            <button type="button" class="lang-btn" data-set-lang="de" title="Deutsch">
+              <svg class="flag-svg" viewBox="0 0 16 11" aria-hidden="true"><rect width="16" height="3.7" fill="#111827"/><rect y="3.7" width="16" height="3.7" fill="#dc2626"/><rect y="7.4" width="16" height="3.6" fill="#facc15"/></svg>
+              <span>DE</span>
+            </button>
+            <button type="button" class="lang-btn" data-set-lang="en" title="English">
+              <svg class="flag-svg" viewBox="0 0 16 11" aria-hidden="true"><rect width="16" height="11" fill="#1d4ed8"/><path d="M0 0 L16 11 M16 0 L0 11" stroke="#fff" stroke-width="2.2"/><path d="M0 0 L16 11 M16 0 L0 11" stroke="#dc2626" stroke-width="1"/><path d="M8 0 V11 M0 5.5 H16" stroke="#fff" stroke-width="3.2"/><path d="M8 0 V11 M0 5.5 H16" stroke="#dc2626" stroke-width="1.8"/></svg>
+              <span>EN</span>
+            </button>
+          </div>
+          <button type="button" id="btn-rescan-catalog" class="btn btn-secondary btn-sm" data-i18n="rescan_btn">Katalog neu scannen</button>
+          <a href="/api/app/audit-export.zip" id="btn-download-audit" class="btn btn-primary btn-sm" data-i18n="audit_zip_btn">SHA-256 Audit-ZIP laden</a>
         </div>
       </header>
 
@@ -83,20 +93,20 @@
 
         <div class="panel">
           <div class="panel-header">
-            <h2>Katalog-Status (schlimmste Risiken zuerst)</h2>
-            <span class="muted" style="font-size:13px;">Klick auf Produktpass öffnet die öffentliche QR-Seite</span>
+            <h2 data-i18n="catalog_status_title">Katalog-Status (schlimmste Risiken zuerst)</h2>
+            <span class="muted" style="font-size:13px;" data-i18n="catalog_status_hint">Klick auf Produktpass öffnet die öffentliche QR-Seite</span>
           </div>
           <div class="data-table-wrap">
             <table class="data-table">
               <thead>
                 <tr>
-                  <th>Produkt</th>
-                  <th>Score</th>
+                  <th data-i18n="th_product">Produkt</th>
+                  <th data-i18n="th_score">Score</th>
                   <th>EmpCo</th>
                   <th>GPSR</th>
                   <th>EUDR 2027</th>
-                  <th>DPP / Akku</th>
-                  <th>Aktion</th>
+                  <th data-i18n="th_dpp">DPP / Akku</th>
+                  <th data-i18n="th_action">Aktion</th>
                 </tr>
               </thead>
               <tbody id="overview-products-tbody"></tbody>
@@ -106,16 +116,16 @@
 
         <div class="panel">
           <div class="panel-header">
-            <h2>Kryptografisches Audit-Protokoll (SHA-256 Hash-Chain)</h2>
+            <h2 data-i18n="audit_log_title">Kryptografisches Audit-Protokoll (SHA-256 Hash-Chain)</h2>
             <span id="audit-chain-pill" class="chip chip-ok">Integrität geprüft</span>
           </div>
           <div class="data-table-wrap">
             <table class="data-table">
               <thead>
                 <tr>
-                  <th>Zeitpunkt (UTC)</th>
-                  <th>Aktion</th>
-                  <th>Akteur</th>
+                  <th data-i18n="th_time">Zeitpunkt (UTC)</th>
+                  <th data-i18n="th_audit_action">Aktion</th>
+                  <th data-i18n="th_actor">Akteur</th>
                   <th>SHA-256 Hash</th>
                 </tr>
               </thead>
@@ -129,14 +139,14 @@
       <section id="tab-findings" class="tab-view hidden">
         <div class="panel">
           <div class="panel-header">
-            <h2>Erkannte Abmahn- &amp; Pflicht-Risiken</h2>
+            <h2 data-i18n="findings_title">Erkannte Abmahn- &amp; Pflicht-Risiken</h2>
             <div style="display:flex; gap:8px;">
               <select id="findings-filter-family" class="select" style="width:auto; padding:6px 10px;">
-                <option value="all">Alle Regelwerke</option>
-                <option value="empco">EmpCo Green Claims</option>
-                <option value="gpsr">GPSR Produktsicherheit</option>
-                <option value="eudr">EUDR Entwaldung</option>
-                <option value="dpp">DPP / Batteriepass</option>
+                <option value="all" data-i18n="filter_all">Alle Regelwerke</option>
+                <option value="empco" data-i18n="filter_empco">EmpCo Green Claims</option>
+                <option value="gpsr" data-i18n="filter_gpsr">GPSR Produktsicherheit</option>
+                <option value="eudr" data-i18n="filter_eudr">EUDR Entwaldung</option>
+                <option value="dpp" data-i18n="filter_dpp">DPP / Batteriepass</option>
               </select>
             </div>
           </div>
@@ -149,63 +159,63 @@
         <div class="two-col-admin">
           <div class="panel">
             <div class="panel-header">
-              <h2>Lieferanten-PDF / Nachweis hochladen</h2>
+              <h2 data-i18n="upload_title">Lieferanten-PDF / Nachweis hochladen</h2>
               <span id="ai-engine-badge" class="chip chip-neutral">EU-Agent</span>
             </div>
-            <p class="muted" style="font-size:13.5px; margin-bottom:14px;">
+            <p class="muted" style="font-size:13.5px; margin-bottom:14px;" data-i18n="upload_desc">
               Lade ein Lieferanten-PDF (Zertifikat, EUDR-Bestätigung, Datenblatt) hoch oder füge Text ein. Der Agent extrahiert Hersteller, DDS-Nummer &amp; Ablaufdatum und ordnet passende Produkte automatisch zu.
             </p>
             <form id="evidence-upload-form" class="form-stack">
               <div>
-                <label for="ev-supplier-name" class="field-label">Lieferant / Hersteller (optional)</label>
-                <input id="ev-supplier-name" type="text" class="input" placeholder="z. B. AlpenRösterei GmbH" />
+                <label for="ev-supplier-name" class="field-label" data-i18n="label_supplier">Lieferant / Hersteller (optional)</label>
+                <input id="ev-supplier-name" type="text" class="input" placeholder="e.g. AlpenRösterei GmbH" />
               </div>
               <div>
-                <label for="ev-product-select" class="field-label">Ziel-Produkt (leer lassen für Auto-Matching)</label>
+                <label for="ev-product-select" class="field-label" data-i18n="label_target_prod">Ziel-Produkt (leer lassen für Auto-Matching)</label>
                 <select id="ev-product-select" class="select">
-                  <option value="">Automatisch anhand PDF zuordnen</option>
+                  <option value="">Auto-match from PDF</option>
                 </select>
               </div>
               <div>
-                <label for="ev-file-input" class="field-label">PDF / Dokument hochladen</label>
+                <label for="ev-file-input" class="field-label" data-i18n="label_file">PDF / Dokument hochladen</label>
                 <input id="ev-file-input" type="file" class="input" accept=".pdf,.txt,.csv,.json" />
               </div>
               <div>
-                <label for="ev-text-input" class="field-label">Oder Nachweis-Text direkt einfügen (schneller Test)</label>
-                <textarea id="ev-text-input" class="textarea" placeholder="z. B. Manufacturer: AlpenRösterei GmbH, DDS Ref: EU-DDS-2026-CO-77120, Origin: Kolumbien, Valid until: 2028-06-30"></textarea>
+                <label for="ev-text-input" class="field-label" data-i18n="label_text">Oder Nachweis-Text direkt einfügen (schneller Test)</label>
+                <textarea id="ev-text-input" class="textarea" placeholder="Manufacturer: AlpenRösterei GmbH, DDS Ref: EU-DDS-2026-CO-77120, Origin: Colombia, Valid until: 2028-06-30"></textarea>
               </div>
               <div style="display:flex; gap:10px; flex-wrap:wrap;">
-                <button type="submit" id="btn-upload-evidence" class="btn btn-primary">Mit Agent extrahieren</button>
-                <button type="button" id="btn-fill-sample-eudr" class="btn btn-quiet btn-sm">Beispiel-EUDR-Text füllen</button>
+                <button type="submit" id="btn-upload-evidence" class="btn btn-primary" data-i18n="btn_extract">Mit Agent extrahieren</button>
+                <button type="button" id="btn-fill-sample-eudr" class="btn btn-quiet btn-sm" data-i18n="btn_sample_eudr">Beispiel-EUDR-Text füllen</button>
               </div>
             </form>
           </div>
 
           <div class="panel">
             <div class="panel-header">
-              <h2>Lieferanten-Magic-Link (ohne Login)</h2>
+              <h2 data-i18n="magic_title">Lieferanten-Magic-Link (ohne Login)</h2>
             </div>
-            <p class="muted" style="font-size:13.5px; margin-bottom:14px;">
+            <p class="muted" style="font-size:13.5px; margin-bottom:14px;" data-i18n="magic_desc">
               Sende deinem Lieferanten einen einmaligen Upload-Link. Der Lieferant trägt Hersteller, EU-Verantwortlichen &amp; EUDR-DDS-Nummer direkt ein – ohne Shopify-Zugang.
             </p>
             <form id="magic-link-form" class="form-stack">
               <div>
-                <label for="ml-supplier-name" class="field-label">Lieferantenname</label>
-                <input id="ml-supplier-name" type="text" class="input" placeholder="z. B. Colombia Coffee Imports GmbH" required />
+                <label for="ml-supplier-name" class="field-label" data-i18n="label_ml_name">Lieferantenname</label>
+                <input id="ml-supplier-name" type="text" class="input" placeholder="e.g. Colombia Coffee Imports GmbH" required />
               </div>
               <div>
-                <label for="ml-supplier-email" class="field-label">E-Mail (optional zur Doku)</label>
-                <input id="ml-supplier-email" type="email" class="input" placeholder="compliance@lieferant.eu" />
+                <label for="ml-supplier-email" class="field-label" data-i18n="label_ml_email">E-Mail (optional zur Doku)</label>
+                <input id="ml-supplier-email" type="email" class="input" placeholder="compliance@supplier.eu" />
               </div>
               <div>
-                <label for="ml-product-select" class="field-label">Betroffenes Produkt</label>
+                <label for="ml-product-select" class="field-label" data-i18n="label_ml_prod">Betroffenes Produkt</label>
                 <select id="ml-product-select" class="select"></select>
               </div>
-              <button type="submit" class="btn btn-secondary">Magic-Link generieren</button>
+              <button type="submit" class="btn btn-secondary" data-i18n="btn_create_ml">Magic-Link generieren</button>
             </form>
 
             <div style="margin-top:20px; border-top:1px solid var(--border); padding-top:14px;">
-              <h3 style="font-size:14px; margin-bottom:10px;">Aktive Lieferanten-Links</h3>
+              <h3 style="font-size:14px; margin-bottom:10px;" data-i18n="active_ml_title">Aktive Lieferanten-Links</h3>
               <div id="supplier-links-list" class="form-stack"></div>
             </div>
           </div>
@@ -213,8 +223,8 @@
 
         <div class="panel">
           <div class="panel-header">
-            <h2>Prüf-Warteschlange &amp; Archivierte Nachweise (Human-in-the-Loop)</h2>
-            <span class="muted" style="font-size:13px;">Freigabe synchronisiert Daten direkt in Shopify-Metafelder</span>
+            <h2 data-i18n="queue_title">Prüf-Warteschlange &amp; Archivierte Nachweise (Human-in-the-Loop)</h2>
+            <span class="muted" style="font-size:13px;" data-i18n="queue_hint">Freigabe synchronisiert Daten direkt in Shopify-Metafelder</span>
           </div>
           <div id="evidence-list" class="findings-list"></div>
         </div>
@@ -224,10 +234,10 @@
       <section id="tab-passports" class="tab-view hidden">
         <div class="panel">
           <div class="panel-header">
-            <h2>Digitale Produktpässe &amp; Druckfertige QR-Codes</h2>
-            <a href="/api/app/audit-export.zip" class="btn btn-secondary btn-sm">Komplettes 5-Jahres-Archiv (ZIP)</a>
+            <h2 data-i18n="passports_title">Digitale Produktpässe &amp; Druckfertige QR-Codes</h2>
+            <a href="/api/app/audit-export.zip" class="btn btn-secondary btn-sm" data-i18n="passports_zip_btn">Komplettes 5-Jahres-Archiv (ZIP)</a>
           </div>
-          <p class="muted" style="font-size:13.5px; margin-bottom:18px;">
+          <p class="muted" style="font-size:13.5px; margin-bottom:18px;" data-i18n="passports_desc">
             Jedes Produkt erhält eine öffentliche, 5-sprachige Produktpass-Seite (GS1-kompatibel) sowie einen druckfertigen SVG/PNG QR-Code für Verpackung, Etikett und Shopify-Produktseite.
           </p>
           <div id="passports-grid" class="passport-grid"></div>
@@ -238,8 +248,8 @@
       <section id="tab-billing" class="tab-view hidden">
         <div class="panel">
           <div class="panel-header">
-            <h2>KredoPass Tarife (Shopify App Pricing)</h2>
-            <span id="current-plan-pill" class="chip chip-ok">Aktiver Tarif: —</span>
+            <h2 data-i18n="billing_title">KredoPass Tarife (Shopify App Pricing)</h2>
+            <span id="current-plan-pill" class="chip chip-ok">—</span>
           </div>
           <div id="billing-plans-grid" class="pricing-grid"></div>
         </div>
@@ -247,23 +257,23 @@
         <div class="two-col-admin">
           <div class="panel">
             <div class="panel-header">
-              <h2>Hintergrund-Wächter &amp; E-Mail-Vault</h2>
+              <h2 data-i18n="watcher_panel_title">Hintergrund-Wächter &amp; E-Mail-Vault</h2>
             </div>
             <div class="form-stack">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
                 <div>
-                  <strong>Wöchentlicher + Webhook-Katalog-Wächter</strong>
-                  <p class="muted" style="font-size:13px;">Prüft neue/geänderte Produkte automatisch auf EmpCo-, GPSR- &amp; EUDR-Lücken.</p>
+                  <strong data-i18n="watcher_title">Wöchentlicher + Webhook-Katalog-Wächter</strong>
+                  <p class="muted" style="font-size:13px;" data-i18n="watcher_desc">Prüft neue/geänderte Produkte automatisch auf EmpCo-, GPSR- &amp; EUDR-Lücken.</p>
                 </div>
                 <label style="display:inline-flex; align-items:center; gap:8px; cursor:pointer;">
                   <input type="checkbox" id="toggle-watcher" />
-                  <span style="font-weight:600; font-size:13.5px;">Aktiv</span>
+                  <span style="font-weight:600; font-size:13.5px;" data-i18n="active_label">Aktiv</span>
                 </label>
               </div>
               <div style="padding-top:12px; border-top:1px solid var(--border);">
-                <span class="field-label">Persönliche E-Mail-Weiterleitungsadresse (PDF-Inbox)</span>
+                <span class="field-label" data-i18n="vault_email_label">Persönliche E-Mail-Weiterleitungsadresse (PDF-Inbox)</span>
                 <code id="vault-email-display" style="display:block; padding:9px 12px; font-size:13px;">—</code>
-                <p class="muted" style="font-size:12.5px; margin-top:6px;">
+                <p class="muted" style="font-size:12.5px; margin-top:6px;" data-i18n="vault_email_hint">
                   Leite Lieferanten-Mails mit PDF-Zertifikaten einfach an diese Adresse weiter – der Dokumenten-Agent extrahiert sie automatisch.
                 </p>
               </div>
@@ -272,7 +282,7 @@
 
           <div class="panel">
             <div class="panel-header">
-              <h2>Shopify 2026/2027 &amp; Hetzner Technik-Status</h2>
+              <h2 data-i18n="tech_status_title">Shopify 2026/2027 &amp; EU Technik-Status</h2>
             </div>
             <dl class="kv-grid" id="tech-diagnostics"></dl>
           </div>
@@ -282,6 +292,6 @@
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="/assets/admin.js?v=4" defer></script>
+  <script src="/assets/admin.js?v=5" defer></script>
 </body>
 </html>
