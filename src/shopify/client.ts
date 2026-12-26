@@ -360,6 +360,20 @@ export async function createShopifySubscription(
     };
   }
 
+  let isPartnerDevStore = config.nodeEnv !== "production";
+  try {
+    const shopInfo = await shopifyGraphQL<{ shop?: { plan?: { partnerDevelopment?: boolean } } }>(
+      db,
+      shopDomain,
+      `query KredoPassShopPlan { shop { plan { partnerDevelopment } } }`
+    );
+    if (typeof shopInfo.shop?.plan?.partnerDevelopment === "boolean") {
+      isPartnerDevStore = shopInfo.shop.plan.partnerDevelopment;
+    }
+  } catch (err) {
+    console.warn(`[KredoPass] Could not inspect partnerDevelopment for ${shopDomain}:`, err);
+  }
+
   const amount = interval === "ANNUAL" ? plan.priceUsdAnnual : plan.priceUsdMonthly;
   const mutation = `
     mutation KredoPassCreateSubscription(
@@ -393,7 +407,7 @@ export async function createShopifySubscription(
     name: `KredoPass ${plan.name}`,
     returnUrl: `${config.appUrl}/api/billing/confirm?shop=${encodeURIComponent(shopDomain)}&tier=${planTier}`,
     trialDays: plan.trialDays,
-    test: config.nodeEnv !== "production",
+    test: isPartnerDevStore,
     lineItems: [
       {
         plan: {

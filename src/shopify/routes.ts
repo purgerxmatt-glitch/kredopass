@@ -277,6 +277,10 @@ export function createShopifyRouter(deps: ShopifyRoutesDeps): Router {
         chargeId,
       });
     }
+    if (shop && config.shopifyApiKey && isValidShopifyDomain(shop)) {
+      res.redirect(`https://${shop}/admin/apps/${encodeURIComponent(config.shopifyApiKey)}`);
+      return;
+    }
     res.redirect(`/app?shop=${encodeURIComponent(shop)}&upgraded=${encodeURIComponent(tier)}`);
   });
 

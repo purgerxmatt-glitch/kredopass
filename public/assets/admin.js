@@ -334,7 +334,7 @@
       <dt>Token-Sicherheit</dt><dd><span class="chip chip-ok">Expiring Offline Tokens (2027-ready)</span></dd>
       <dt>Theme Extension</dt><dd><span class="chip chip-ok">0 KB JS Liquid (BFS-konform)</span></dd>
       <dt>Dokumenten-KI</dt><dd><code>${esc(systemStatus.aiProvider)}</code> (Provider-agnostisch)</dd>
-      <dt>Google-Konto-Verknüpfung</dt><dd><span class="chip chip-ok">Keine (100 % getrennt)</span></dd>
+      <dt>Datenschutz &amp; Hosting</dt><dd><span class="chip chip-ok">EU (Deutschland) · Keine Endkundendaten</span></dd>
     `;
 
     bindDynamicButtons();
@@ -487,20 +487,23 @@
     document.querySelectorAll("[data-select-plan]").forEach((btn) => {
       btn.onclick = async () => {
         const tier = btn.getAttribute("data-select-plan");
+        btn.disabled = true;
         try {
           const res = await apiFetch("/api/billing/subscribe", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ shop: state.shop.shop_domain, tier }),
           });
-          showToast(`Tarif auf ${tier.toUpperCase()} aktualisiert.`);
-          if (res.confirmationUrl && !state.isDemo) {
-            window.top.location.href = res.confirmationUrl;
+          if (res.confirmationUrl && !state.isDemo && tier !== "free") {
+            showToast("Weiterleitung zur Shopify-Abrechnung…");
+            window.open(res.confirmationUrl, "_top");
           } else {
+            showToast(`Tarif auf ${tier.toUpperCase()} aktualisiert.`);
             await loadOverview();
           }
         } catch (err) {
           showToast(err.message);
+          btn.disabled = false;
         }
       };
     });
@@ -519,7 +522,7 @@
       findings: "EmpCo Green Claims & Pflicht-Risiken",
       agent: "KI-Dokumenten-Agent & Lieferanten-Portal",
       passports: "QR-Produktpässe & 5-Jahres-Archiv",
-      billing: "Tarife, Wächter & Hetzner-Setup",
+      billing: "Tarife, Wächter & EU-Setup",
     };
     document.getElementById("page-title").textContent = titles[tab] || "KredoPass";
   }
