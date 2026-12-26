@@ -169,10 +169,14 @@ test("5. Full HTTP API workflow: Overview -> EmpCo Rewrite & Undo -> Approve Evi
 
     const llmsTxt = await fetch(`${base}/llms.txt`).then((r) => r.text());
     assert.ok(llmsTxt.includes("KredoPass"));
+    assert.ok(llmsTxt.includes("/empco-shopify-check"));
     assert.ok(llmsTxt.includes("/check/empco-shopify"));
 
-    // Product-Led Growth viral check link on public passport page
-    assert.ok(passportHtml.includes("/check/digitaler-produktpass-shopify"));
+    // Product-Led Growth viral check link on public passport page (DE or EN)
+    assert.ok(
+      passportHtml.includes("/digitaler-produktpass-shopify") ||
+        passportHtml.includes("/en/shopify-eu-compliance")
+    );
 
     // SHA-256 Tamper-Evident Audit ZIP Export
     const zipRes = await fetch(`${base}/api/app/audit-export.zip`);

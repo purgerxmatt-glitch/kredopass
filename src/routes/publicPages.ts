@@ -20,12 +20,25 @@ const LABELS: Record<string, Record<string, string>> = {
     email: "Elektronischer Kontakt",
     euRp: "EU-Verantwortliche Person",
     safety: "Warn- & Sicherheitshinweise",
+    noSafety: "Keine besonderen Warnhinweise hinterlegt.",
     dppTitle: "Material-, Produktpass- & Batteriedaten (ESPR / EU 2023/1542)",
     eudrTitle: "Herkunft & Entwaldungsfreiheit (VO (EU) 2023/1115 — EUDR)",
+    eudrCommodity: "Rohstoff / HS",
+    eudrOrigin: "Herkunftsland",
+    eudrDds: "DDS-Referenznummer",
+    eudrPending: "Ausstehend",
+    eudrLot: "Charge / Lot",
     proofTitle: "Verifizierte Nachweise & Zertifikate (EmpCo 2024/825)",
     noProof: "Noch keine externen Zertifikate hinterlegt.",
+    validUntil: "Gültig bis",
+    downloadPng: "PNG laden",
     integrity: "Kryptografischer Nachweis",
+    updated: "Stand",
     disclaimer: "Bereitgestellt über KredoPass (EU-Hosting). Technische Produktdokumentation — keine Rechtsberatung.",
+    ctaPrefix: "Verifiziert mit",
+    ctaPrompt: "Betreibst du selbst einen EU-Shopify-Shop?",
+    ctaLinkText: "Shop in 30 Sekunden kostenlos auf EmpCo, GPSR & EUDR prüfen →",
+    ctaHref: "/digitaler-produktpass-shopify",
   },
   en: {
     badge: "EU Digital Product Passport & Safety Record",
@@ -35,12 +48,25 @@ const LABELS: Record<string, Record<string, string>> = {
     email: "Electronic Contact",
     euRp: "EU Responsible Person",
     safety: "Safety & Warning Information",
+    noSafety: "No specific safety warnings listed.",
     dppTitle: "Material, Product Passport & Battery Data (ESPR / EU 2023/1542)",
     eudrTitle: "Origin & Deforestation Due Diligence (Reg. (EU) 2023/1115 — EUDR)",
+    eudrCommodity: "Commodity / HS Code",
+    eudrOrigin: "Country of Origin",
+    eudrDds: "DDS Reference Number",
+    eudrPending: "Pending",
+    eudrLot: "Batch / Lot",
     proofTitle: "Verified Proof Documents & Certificates (EmpCo 2024/825)",
     noProof: "No external certificates published yet.",
+    validUntil: "Valid until",
+    downloadPng: "Download PNG",
     integrity: "Cryptographic Verification",
+    updated: "Updated",
     disclaimer: "Hosted in the EU via KredoPass. Technical product documentation — not legal advice.",
+    ctaPrefix: "Verified with",
+    ctaPrompt: "Running a Shopify store selling into the EU?",
+    ctaLinkText: "Run a free 30-second EU compliance check →",
+    ctaHref: "/en/shopify-eu-compliance",
   },
   fr: {
     badge: "Passeport Numérique Produit UE & Sécurité",
@@ -50,12 +76,25 @@ const LABELS: Record<string, Record<string, string>> = {
     email: "Contact électronique",
     euRp: "Personne responsable dans l'UE",
     safety: "Avertissements et consignes de sécurité",
+    noSafety: "Aucun avertissement particulier renseigné.",
     dppTitle: "Matériaux, Passeport Produit & Batterie (ESPR / UE 2023/1542)",
     eudrTitle: "Origine & Zéro Déforestation (Règl. (UE) 2023/1115 — EUDR)",
+    eudrCommodity: "Matière / Code SH",
+    eudrOrigin: "Pays d'origine",
+    eudrDds: "Référence DDS",
+    eudrPending: "En attente",
+    eudrLot: "Lot / Série",
     proofTitle: "Certificats et preuves vérifiés (EmpCo 2024/825)",
     noProof: "Aucun certificat externe publié pour le moment.",
+    validUntil: "Valable jusqu'au",
+    downloadPng: "Télécharger PNG",
     integrity: "Vérification cryptographique",
+    updated: "Mis à jour",
     disclaimer: "Hébergé dans l'UE via KredoPass. Documentation technique produit — ne constitue pas un avis juridique.",
+    ctaPrefix: "Vérifié avec",
+    ctaPrompt: "Vous gérez une boutique Shopify en Europe ?",
+    ctaLinkText: "Audit conformité UE gratuit en 30 secondes →",
+    ctaHref: "/en/shopify-eu-compliance",
   },
   it: {
     badge: "Passaporto Digitale di Prodotto UE & Sicurezza",
@@ -65,12 +104,25 @@ const LABELS: Record<string, Record<string, string>> = {
     email: "Contatto elettronico",
     euRp: "Persona responsabile nell'UE",
     safety: "Avvertenze e informazioni di sicurezza",
+    noSafety: "Nessuna avvertenza specifica indicata.",
     dppTitle: "Materiali, Passaporto Prodotto & Batteria (ESPR / UE 2023/1542)",
     eudrTitle: "Origine e Due Diligence EUDR (Reg. (UE) 2023/1115)",
+    eudrCommodity: "Materia prima / Codice SA",
+    eudrOrigin: "Paese di origine",
+    eudrDds: "Riferimento DDS",
+    eudrPending: "In attesa",
+    eudrLot: "Lotto",
     proofTitle: "Certificati e prove verificate (EmpCo 2024/825)",
     noProof: "Nessun certificato esterno ancora pubblicato.",
+    validUntil: "Valido fino al",
+    downloadPng: "Scarica PNG",
     integrity: "Verifica crittografica",
+    updated: "Aggiornato",
     disclaimer: "Ospitato nell'UE tramite KredoPass. Documentazione tecnica — non costituisce consulenza legale.",
+    ctaPrefix: "Verificato con",
+    ctaPrompt: "Gestisci uno store Shopify in Europa?",
+    ctaLinkText: "Controllo conformità UE gratuito in 30 secondi →",
+    ctaHref: "/en/shopify-eu-compliance",
   },
   es: {
     badge: "Pasaporte Digital de Producto UE y Seguridad",
@@ -80,22 +132,44 @@ const LABELS: Record<string, Record<string, string>> = {
     email: "Contacto electrónico",
     euRp: "Persona responsable en la UE",
     safety: "Advertencias e información de seguridad",
+    noSafety: "No se han registrado advertencias específicas.",
     dppTitle: "Materiales, Pasaporte y Batería (ESPR / UE 2023/1542)",
     eudrTitle: "Origen y Debida Diligencia EUDR (Regl. (UE) 2023/1115)",
+    eudrCommodity: "Materia prima / Código SA",
+    eudrOrigin: "País de origen",
+    eudrDds: "Referencia DDS",
+    eudrPending: "Pendiente",
+    eudrLot: "Lote",
     proofTitle: "Certificados y pruebas verificadas (EmpCo 2024/825)",
     noProof: "Aún no se han publicado certificados externos.",
+    validUntil: "Válido hasta",
+    downloadPng: "Descargar PNG",
     integrity: "Verificación criptográfica",
+    updated: "Actualizado",
     disclaimer: "Alojado en la UE mediante KredoPass. Documentación técnica — no constituye asesoramiento legal.",
+    ctaPrefix: "Verificado con",
+    ctaPrompt: "¿Tienes una tienda Shopify en la UE?",
+    ctaLinkText: "Revisión gratuita de cumplimiento UE en 30 segundos →",
+    ctaHref: "/en/shopify-eu-compliance",
   },
 };
+
+function detectPassportLang(req: Request): string {
+  const q = String(req.query.lang || "").toLowerCase();
+  if (LABELS[q]) return q;
+  const accept = String(req.headers["accept-language"] || "").toLowerCase();
+  for (const code of ["de", "en", "fr", "it", "es"]) {
+    if (accept.startsWith(code)) return code;
+  }
+  return "en";
+}
 
 export function createPublicPagesRouter(db: DbAdapter): Router {
   const router = Router();
 
   const renderPassport = async (req: Request, res: Response) => {
     const slug = String(req.params.slug || "");
-    const langRaw = String(req.query.lang || "de").toLowerCase();
-    const lang = LABELS[langRaw] ? langRaw : "de";
+    const lang = detectPassportLang(req);
     const t = LABELS[lang];
 
     const product = await db.queryOne<Record<string, unknown>>(
@@ -106,7 +180,7 @@ export function createPublicPagesRouter(db: DbAdapter): Router {
     );
 
     if (!product) {
-      res.status(404).send("<h1>Produktpass nicht gefunden</h1><p>Der angeforderte QR-Produktpass existiert nicht.</p>");
+      res.status(404).send("<h1>Product Passport Not Found</h1><p>The requested QR Digital Product Passport does not exist.</p>");
       return;
     }
 
@@ -133,13 +207,13 @@ export function createPublicPagesRouter(db: DbAdapter): Router {
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>${esc(product.title)} — ${esc(t.badge)} | KredoPass</title>
-  <meta name="description" content="Offizieller EU Digitaler Produktpass & GPSR-Nachweis für ${esc(product.title)} (${esc(product.gtin || product.sku)})." />
-  <link rel="stylesheet" href="/assets/styles.css?v=2" />
+  <meta name="description" content="${esc(t.badge)} — ${esc(product.title)} (${esc(product.gtin || product.sku)})." />
+  <link rel="stylesheet" href="/assets/styles.css?v=3" />
 </head>
 <body class="passport-body">
   <header class="passport-topbar">
     <div class="passport-topbar-inner">
-      <a href="/" class="brand-mark">
+      <a href="/?lang=${lang === "de" ? "de" : "en"}" class="brand-mark">
         <span class="brand-dot" aria-hidden="true"></span>
         <span>KredoPass</span>
       </a>
@@ -147,7 +221,7 @@ export function createPublicPagesRouter(db: DbAdapter): Router {
         ${["de", "en", "fr", "it", "es"]
           .map(
             (l) =>
-              `<a href="?lang=${l}" class="lang-link${l === lang ? " is-active" : ""}">${l.toUpperCase()}</a>`
+              `<a href="?lang=${l}" class="lang-btn${l === lang ? " is-active" : ""}">${l.toUpperCase()}</a>`
           )
           .join("")}
       </nav>
@@ -171,8 +245,8 @@ export function createPublicPagesRouter(db: DbAdapter): Router {
         </div>
       </div>
       <div class="passport-qr-box">
-        <img src="${qrSvgUrl}" alt="QR Code für ${esc(product.title)}" width="132" height="132" />
-        <a href="/api/passports/${encodeURIComponent(slug)}/qr.png" class="btn btn-quiet btn-sm">PNG laden</a>
+        <img src="${qrSvgUrl}" alt="QR Code ${esc(product.title)}" width="132" height="132" />
+        <a href="/api/passports/${encodeURIComponent(slug)}/qr.png" class="btn btn-quiet btn-sm">${esc(t.downloadPng)}</a>
       </div>
     </article>
 
@@ -183,7 +257,7 @@ export function createPublicPagesRouter(db: DbAdapter): Router {
         <dt>${esc(t.addr)}</dt><dd>${esc(gpsr.manufacturerAddress || "—")}</dd>
         <dt>${esc(t.email)}</dt><dd>${esc(gpsr.manufacturerEmail || "—")}</dd>
         <dt>${esc(t.euRp)}</dt><dd>${esc(gpsr.euResponsiblePerson || "—")}</dd>
-        <dt>${esc(t.safety)}</dt><dd>${esc(gpsr.safetyWarnings || "Keine besonderen Warnhinweise hinterlegt.")}</dd>
+        <dt>${esc(t.safety)}</dt><dd>${esc(gpsr.safetyWarnings || t.noSafety)}</dd>
       </dl>
     </section>
 
@@ -205,10 +279,10 @@ export function createPublicPagesRouter(db: DbAdapter): Router {
         ? `<section class="passport-card">
       <h2>${esc(t.eudrTitle)}</h2>
       <dl class="kv-grid">
-        <dt>Rohstoff / HS</dt><dd>${esc(eudr.commodity || "—")}</dd>
-        <dt>Herkunftsland</dt><dd>${esc(eudr.originCountry || "—")}</dd>
-        <dt>DDS-Referenznummer</dt><dd><code>${esc(eudr.ddsReference || "Ausstehend")}</code></dd>
-        <dt>Charge / Lot</dt><dd>${esc(eudr.lotNumber || "—")}</dd>
+        <dt>${esc(t.eudrCommodity)}</dt><dd>${esc(eudr.commodity || "—")}</dd>
+        <dt>${esc(t.eudrOrigin)}</dt><dd>${esc(eudr.originCountry || "—")}</dd>
+        <dt>${esc(t.eudrDds)}</dt><dd><code>${esc(eudr.ddsReference || t.eudrPending)}</code></dd>
+        <dt>${esc(t.eudrLot)}</dt><dd>${esc(eudr.lotNumber || "—")}</dd>
       </dl>
     </section>`
         : ""
@@ -224,7 +298,7 @@ export function createPublicPagesRouter(db: DbAdapter): Router {
                   (e) =>
                     `<li>
                       <strong>${esc(e.filename)}</strong> — ${esc(e.supplier_name)}
-                      <div class="mono-subtle">SHA-256: ${esc(String(e.sha256_hash || "").slice(0, 32))}… ${e.expires_at ? `· Gültig bis ${esc(e.expires_at)}` : ""}</div>
+                      <div class="mono-subtle">SHA-256: ${esc(String(e.sha256_hash || "").slice(0, 32))}… ${e.expires_at ? `· ${esc(t.validUntil)} ${esc(e.expires_at)}` : ""}</div>
                     </li>`
                 )
                 .join("")}
@@ -234,11 +308,11 @@ export function createPublicPagesRouter(db: DbAdapter): Router {
     </section>
 
     <footer class="passport-footer">
-      <p><strong>${esc(t.integrity)}:</strong> <code>${esc(config.publicPassportBaseUrl)}/${esc(slug)}</code> · Stand ${esc(String(product.last_scanned_at || "").slice(0, 10))}</p>
+      <p><strong>${esc(t.integrity)}:</strong> <code>${esc(config.publicPassportBaseUrl)}/${esc(slug)}</code> · ${esc(t.updated)} ${esc(String(product.last_scanned_at || "").slice(0, 10))}</p>
       <p>${esc(t.disclaimer)}</p>
       <p style="margin-top:6px;">
-        Verifiziert mit <strong>KredoPass</strong> · Betreibst du selbst einen EU-Shopify-Shop?
-        <a href="/check/digitaler-produktpass-shopify">Shop in 30 Sekunden kostenlos auf EmpCo, GPSR &amp; EUDR prüfen →</a>
+        ${esc(t.ctaPrefix)} <strong>KredoPass</strong> · ${esc(t.ctaPrompt)}
+        <a href="${esc(t.ctaHref)}">${esc(t.ctaLinkText)}</a>
       </p>
     </footer>
   </main>
