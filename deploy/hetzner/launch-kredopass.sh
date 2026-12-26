@@ -21,8 +21,8 @@ fi
 
 echo "==> [2/6] Installing system tools & configuring UFW firewall (22, 80, 443)..."
 export DEBIAN_FRONTEND=noninteractive
-apt-get update -y
-apt-get install -y ca-certificates curl gnupg git ufw jq openssl
+apt-get -o DPkg::Lock::Timeout=120 update -y
+apt-get -o DPkg::Lock::Timeout=120 install -y ca-certificates curl gnupg git ufw jq openssl
 
 ufw default deny incoming
 ufw default allow outgoing
@@ -38,8 +38,8 @@ if ! command -v docker >/dev/null 2>&1; then
   chmod a+r /etc/apt/keyrings/docker.gpg
   echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "$VERSION_CODENAME") stable" \
     > /etc/apt/sources.list.d/docker.list
-  apt-get update -y
-  apt-get install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin
+  apt-get -o DPkg::Lock::Timeout=120 update -y
+  apt-get -o DPkg::Lock::Timeout=120 install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin
 fi
 
 echo "==> [4/6] Downloading KredoPass into /opt/kredopass..."
