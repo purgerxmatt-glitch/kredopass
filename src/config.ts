@@ -16,6 +16,7 @@ export interface AppConfig {
   shopifyApiKey: string;
   shopifyApiSecret: string;
   shopifyApiVersion: string;
+  shopifyAppHandle: string;
   shopifyScopes: string[];
   aiProvider: AiProvider;
   aiApiKey: string;
@@ -60,6 +61,7 @@ export function loadConfig(): AppConfig {
     shopifyApiKey: process.env.SHOPIFY_API_KEY || "",
     shopifyApiSecret: process.env.SHOPIFY_API_SECRET || "",
     shopifyApiVersion: process.env.SHOPIFY_API_VERSION || "2026-10",
+    shopifyAppHandle: process.env.SHOPIFY_APP_HANDLE || "kredopass-eu-compliance-dpp",
     shopifyScopes: (
       process.env.SHOPIFY_SCOPES ||
       "read_products,write_products,read_content,write_content,read_metaobjects,write_metaobjects"
@@ -80,7 +82,7 @@ export function loadConfig(): AppConfig {
     inboundVaultDomain: process.env.INBOUND_VAULT_DOMAIN || "docs.kredopass.com",
     inboundWebhookSecret: process.env.INBOUND_WEBHOOK_SECRET || "dev-inbound-secret",
     shopifyAppStoreUrl:
-      process.env.SHOPIFY_APP_STORE_URL || "https://apps.shopify.com/kredopass-eu-compliance#modal-show=ReviewListingModal",
+      process.env.SHOPIFY_APP_STORE_URL || "https://apps.shopify.com/kredopass-eu-compliance-dpp#modal-show=ReviewListingModal",
     enableDemoMode: (process.env.ENABLE_DEMO_MODE ?? "true").toLowerCase() !== "false",
   };
 }

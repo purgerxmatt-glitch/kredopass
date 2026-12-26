@@ -14,7 +14,7 @@ import {
   exchangeSessionTokenForOfflineToken,
   fetchShopProductsGraphQL,
 } from "./client.js";
-import { PlanTier } from "./plans.js";
+import { PlanTier, normalizePlanTier } from "./plans.js";
 
 const oauthStateCache = new Map<string, { shop: string; createdAt: number }>();
 
@@ -265,7 +265,7 @@ export function createShopifyRouter(deps: ShopifyRoutesDeps): Router {
   // 3. Billing confirmation return URL
   router.get("/billing/confirm", async (req: Request, res: Response) => {
     const shop = String(req.query.shop || "");
-    const tier = String(req.query.tier || "starter") as PlanTier;
+    const tier = normalizePlanTier(String(req.query.tier || "starter"));
     const chargeId = String(req.query.charge_id || "");
     if (shop) {
       await deps.db.execute(

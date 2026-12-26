@@ -22,10 +22,11 @@ import { runPublicWebScan } from "../engine/webScanner.js";
 import { buildAuditZipBuffer, verifyAuditChain } from "../engine/auditVault.js";
 import {
   getValidShopifyAccessToken,
+  syncActiveShopifySubscription,
   syncProductComplianceMetafieldGraphQL,
   updateProductDescriptionGraphQL,
 } from "../shopify/client.js";
-import { PLANS } from "../shopify/plans.js";
+import { PLANS, normalizePlanTier } from "../shopify/plans.js";
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -114,6 +115,19 @@ export function createApiRouter(db: DbAdapter): Router {
         res.status(404).json({ error: "Shop nicht gefunden. Bitte App installieren oder Demo nutzen." });
         return;
       }
+
+      if (shopDomain !== DEMO_SHOP_DOMAIN) {
+        try {
+          const synced = await syncActiveShopifySubscription(db, shopDomain);
+          if (synced) {
+            shop.plan_tier = synced.planTier;
+            shop.subscription_id = synced.subscriptionId;
+          }
+        } catch (syncErr) {
+          console.warn(`[KredoPass] Subscription sync skipped for ${shopDomain}:`, syncErr);
+        }
+      }
+      shop.plan_tier = normalizePlanTier(String(shop.plan_tier || "free"));
 
       const productsRaw = await db.query<Record<string, unknown>>(
         `SELECT * FROM products WHERE shop_domain = $1 ORDER BY compliance_score ASC, title ASC`,

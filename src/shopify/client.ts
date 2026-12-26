@@ -1,7 +1,7 @@
 import { config } from "../config.js";
 import { DbAdapter, appendAuditLog } from "../db/database.js";
 import { decryptSecret, encryptSecret } from "../db/crypto.js";
-import { PLANS, PlanTier } from "./plans.js";
+import { PLANS, PlanTier, normalizePlanTier } from "./plans.js";
 
 export interface ShopTokenRow {
   shop_domain: string;
@@ -328,26 +328,109 @@ export async function syncProductComplianceMetafieldGraphQL(
 }
 
 /**
- * Creates a recurring Shopify Billing API subscription (0% rev-share on first $1M lifetime).
+ * Returns Shopify's official hosted Managed App Pricing plan selection URL for a store.
+ */
+export function getManagedPricingUrl(shopDomain: string): string {
+  const storeHandle = shopDomain.replace(/\.myshopify\.com$/i, "");
+  return `https://admin.shopify.com/store/${encodeURIComponent(storeHandle)}/charges/${encodeURIComponent(config.shopifyAppHandle)}/pricing_plans`;
+}
+
+/**
+ * Syncs the merchant's currently active Shopify Managed App Pricing subscription via GraphQL.
+ */
+export async function syncActiveShopifySubscription(
+  db: DbAdapter,
+  shopDomain: string
+): Promise<{ planTier: PlanTier; subscriptionId: string | null } | null> {
+  const token = await getValidShopifyAccessToken(db, shopDomain);
+  if (!token) return null;
+
+  const query = `
+    query KredoPassActiveSubscriptions {
+      currentAppInstallation {
+        activeSubscriptions {
+          id
+          name
+          status
+          test
+        }
+      }
+    }
+  `;
+
+  const data = await shopifyGraphQL<{
+    currentAppInstallation?: {
+      activeSubscriptions?: Array<{
+        id: string;
+        name: string;
+        status: string;
+        test?: boolean;
+      }>;
+    };
+  }>(db, shopDomain, query);
+
+  const subs = data.currentAppInstallation?.activeSubscriptions || [];
+  const active =
+    subs.find((s) => String(s.status || "").toUpperCase() === "ACTIVE") ||
+    subs.find((s) => String(s.status || "").toUpperCase() === "ACCEPTED") ||
+    subs[0];
+
+  const resolvedTier: PlanTier = active ? normalizePlanTier(active.name) : "free";
+  const resolvedSubId = active?.id || null;
+
+  const existing = await db.queryOne<{ plan_tier: string; subscription_id: string | null }>(
+    `SELECT plan_tier, subscription_id FROM shops WHERE shop_domain = $1`,
+    [shopDomain]
+  );
+
+  if (
+    existing &&
+    (normalizePlanTier(existing.plan_tier) !== resolvedTier ||
+      (existing.subscription_id || null) !== resolvedSubId)
+  ) {
+    await db.execute(
+      `UPDATE shops SET plan_tier = $1, subscription_id = $2, updated_at = $3 WHERE shop_domain = $4`,
+      [resolvedTier, resolvedSubId, new Date().toISOString(), shopDomain]
+    );
+    await appendAuditLog(db, shopDomain, "MANAGED_PRICING_SYNCED", "shopify_billing", {
+      planTier: resolvedTier,
+      subscriptionId: resolvedSubId,
+      subscriptionName: active?.name || "Free",
+      test: Boolean(active?.test),
+    });
+  }
+
+  return { planTier: resolvedTier, subscriptionId: resolvedSubId };
+}
+
+/**
+ * Directs live Shopify stores to Shopify Managed App Pricing (hosted plan selection page),
+ * and handles instant local plan switching in Demo/Sandbox mode.
  */
 export async function createShopifySubscription(
   db: DbAdapter,
   shopDomain: string,
-  planTier: PlanTier,
+  rawPlanTier: PlanTier | string,
   interval: "EVERY_30_DAYS" | "ANNUAL" = "EVERY_30_DAYS"
-): Promise<{ confirmationUrl: string; subscriptionId: string }> {
-  const plan = PLANS[planTier];
-  if (!plan || plan.priceUsdMonthly <= 0) {
-    await db.execute(
-      `UPDATE shops SET plan_tier = 'free', subscription_id = NULL, updated_at = $1 WHERE shop_domain = $2`,
-      [new Date().toISOString(), shopDomain]
-    );
-    return { confirmationUrl: `${config.appUrl}/app?shop=${encodeURIComponent(shopDomain)}&plan=free`, subscriptionId: "free" };
-  }
+): Promise<{ confirmationUrl: string; subscriptionId: string; managedPricing?: boolean }> {
+  const planTier = normalizePlanTier(rawPlanTier);
+  const plan = PLANS[planTier] || PLANS.free;
 
   const token = await getValidShopifyAccessToken(db, shopDomain);
   if (!token) {
     // Demo / Sandbox fallback without live Shopify OAuth token
+    if (plan.priceUsdMonthly <= 0) {
+      await db.execute(
+        `UPDATE shops SET plan_tier = 'free', subscription_id = NULL, updated_at = $1 WHERE shop_domain = $2`,
+        [new Date().toISOString(), shopDomain]
+      );
+      await appendAuditLog(db, shopDomain, "PLAN_UPDATED_DEMO", "merchant", { planTier: "free", interval });
+      return {
+        confirmationUrl: `${config.appUrl}/app?demo=1&plan=free`,
+        subscriptionId: "free",
+      };
+    }
+
     const demoSubId = `demo_sub_${planTier}_${Date.now()}`;
     await db.execute(
       `UPDATE shops SET plan_tier = $1, subscription_id = $2, updated_at = $3 WHERE shop_domain = $4`,
@@ -360,72 +443,10 @@ export async function createShopifySubscription(
     };
   }
 
-  let isPartnerDevStore = config.nodeEnv !== "production";
-  try {
-    const shopInfo = await shopifyGraphQL<{ shop?: { plan?: { partnerDevelopment?: boolean } } }>(
-      db,
-      shopDomain,
-      `query KredoPassShopPlan { shop { plan { partnerDevelopment } } }`
-    );
-    if (typeof shopInfo.shop?.plan?.partnerDevelopment === "boolean") {
-      isPartnerDevStore = shopInfo.shop.plan.partnerDevelopment;
-    }
-  } catch (err) {
-    console.warn(`[KredoPass] Could not inspect partnerDevelopment for ${shopDomain}:`, err);
-  }
-
-  const amount = interval === "ANNUAL" ? plan.priceUsdAnnual : plan.priceUsdMonthly;
-  const mutation = `
-    mutation KredoPassCreateSubscription(
-      $name: String!
-      $returnUrl: URL!
-      $trialDays: Int
-      $test: Boolean
-      $lineItems: [AppSubscriptionLineItemInput!]!
-    ) {
-      appSubscriptionCreate(
-        name: $name
-        returnUrl: $returnUrl
-        trialDays: $trialDays
-        test: $test
-        lineItems: $lineItems
-      ) {
-        confirmationUrl
-        appSubscription { id status }
-        userErrors { field message }
-      }
-    }
-  `;
-
-  const data = await shopifyGraphQL<{
-    appSubscriptionCreate: {
-      confirmationUrl: string;
-      appSubscription?: { id: string };
-      userErrors: Array<{ message: string }>;
-    };
-  }>(db, shopDomain, mutation, {
-    name: `KredoPass ${plan.name}`,
-    returnUrl: `${config.appUrl}/api/billing/confirm?shop=${encodeURIComponent(shopDomain)}&tier=${planTier}`,
-    trialDays: plan.trialDays,
-    test: isPartnerDevStore,
-    lineItems: [
-      {
-        plan: {
-          appRecurringPricingDetails: {
-            price: { amount, currencyCode: "USD" },
-            interval,
-          },
-        },
-      },
-    ],
-  });
-
-  if (data.appSubscriptionCreate.userErrors.length > 0) {
-    throw new Error(data.appSubscriptionCreate.userErrors.map((e) => e.message).join("; "));
-  }
-
+  // Live Shopify store: use official Shopify Managed App Pricing hosted plan selection page
   return {
-    confirmationUrl: data.appSubscriptionCreate.confirmationUrl,
-    subscriptionId: data.appSubscriptionCreate.appSubscription?.id || "",
+    confirmationUrl: getManagedPricingUrl(shopDomain),
+    subscriptionId: "managed_pricing",
+    managedPricing: true,
   };
 }

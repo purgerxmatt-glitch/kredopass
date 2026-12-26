@@ -309,11 +309,13 @@
     document.getElementById("billing-plans-grid").innerHTML = plans
       .map((pl) => {
         const isCurrent = pl.tier === shop.plan_tier;
+        const annualNote = pl.priceUsdAnnual > 0 ? `<div class="muted" style="font-size:12px; margin-bottom:6px;">oder $${pl.priceUsdAnnual}/Jahr · ${pl.trialDays} Tage gratis</div>` : "";
         return `
         <article class="price-card ${isCurrent ? "is-featured" : ""}">
           <div>
             <h3>${esc(pl.name)}</h3>
             <div class="price-figure">$${pl.priceUsdMonthly} <small>/ Mo</small></div>
+            ${annualNote}
             <p class="muted" style="font-size:13px;">${esc(pl.taglineDe)}</p>
           </div>
           <button
@@ -321,7 +323,7 @@
             class="btn ${isCurrent ? "btn-secondary" : "btn-primary"} btn-sm"
             data-select-plan="${esc(pl.tier)}"
             ${isCurrent ? "disabled" : ""}
-          >${isCurrent ? "Aktiver Tarif" : "Wechseln (Shopify Billing)"}</button>
+          >${isCurrent ? "Aktiver Tarif" : "In Shopify auswählen"}</button>
         </article>`;
       })
       .join("");
@@ -494,8 +496,8 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ shop: state.shop.shop_domain, tier }),
           });
-          if (res.confirmationUrl && !state.isDemo && tier !== "free") {
-            showToast("Weiterleitung zur Shopify-Abrechnung…");
+          if (res.confirmationUrl && (!state.isDemo || res.managedPricing)) {
+            showToast("Weiterleitung zur Shopify-Tarifauswahl…");
             window.open(res.confirmationUrl, "_top");
           } else {
             showToast(`Tarif auf ${tier.toUpperCase()} aktualisiert.`);
@@ -564,7 +566,14 @@
       fd.append("linkedProductId", document.getElementById("ev-product-select").value);
       fd.append("pastedText", document.getElementById("ev-text-input").value);
 
-      const res = await fetch(apiUrl("/api/app/evidence/upload"), { method: "POST", body: fd });
+      const uploadHeaders = {};
+      const sessionTok = await getShopifySessionToken();
+      if (sessionTok) uploadHeaders.Authorization = `Bearer ${sessionTok}`;
+      const res = await fetch(apiUrl("/api/app/evidence/upload"), {
+        method: "POST",
+        headers: uploadHeaders,
+        body: fd,
+      });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Upload fehlgeschlagen");
 
