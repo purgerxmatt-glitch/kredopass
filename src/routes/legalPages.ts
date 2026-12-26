@@ -16,7 +16,7 @@ function legalShell(title: string, subtitle: string, bodyHtml: string): string {
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>${esc(title)} | KredoPass</title>
-  <link rel="stylesheet" href="/assets/styles.css" />
+  <link rel="stylesheet" href="/assets/styles.css?v=2" />
 </head>
 <body>
   <header class="passport-topbar">

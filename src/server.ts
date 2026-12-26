@@ -53,7 +53,7 @@ export async function createApp(overrideSqlitePath?: string): Promise<{
   app.get("/favicon.ico", (_req: Request, res: Response) => {
     res.sendFile(path.join(publicDir, "assets", "favicon.svg"));
   });
-  app.use("/assets", express.static(path.join(publicDir, "assets"), { maxAge: "1h" }));
+  app.use("/assets", express.static(path.join(publicDir, "assets"), { maxAge: "5m" }));
 
   // API & Shopify OAuth / Webhooks / Billing routes
   app.use(

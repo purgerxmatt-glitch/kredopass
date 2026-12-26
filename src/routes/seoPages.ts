@@ -38,7 +38,7 @@ function renderCheckHubHtml(): string {
   <title>Kostenlose EU-Compliance-Checks für Shopify (EmpCo, GPSR, EUDR, DPP) | KredoPass</title>
   <meta name="description" content="Alle 12 kostenlosen 30-Sekunden-Prüfungen für Shopify-Shops: EmpCo Green Claims, GPSR, EUDR 2027 (Kaffee, Kakao, Holz, Papier) und EU-Batteriepass." />
   <link rel="canonical" href="${esc(canonical)}" />
-  <link rel="stylesheet" href="/assets/styles.css" />
+  <link rel="stylesheet" href="/assets/styles.css?v=2" />
 </head>
 <body>
   <header class="site-header">
@@ -137,7 +137,7 @@ function renderCheckDetailHtml(page: CheckLandingPage): string {
   <meta property="og:description" content="${esc(page.metaDescription)}" />
   <meta property="og:url" content="${esc(canonical)}" />
   <meta property="og:type" content="website" />
-  <link rel="stylesheet" href="/assets/styles.css" />
+  <link rel="stylesheet" href="/assets/styles.css?v=2" />
   <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
 </head>
 <body>

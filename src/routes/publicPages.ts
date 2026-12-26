@@ -134,7 +134,7 @@ export function createPublicPagesRouter(db: DbAdapter): Router {
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>${esc(product.title)} — ${esc(t.badge)} | KredoPass</title>
   <meta name="description" content="Offizieller EU Digitaler Produktpass & GPSR-Nachweis für ${esc(product.title)} (${esc(product.gtin || product.sku)})." />
-  <link rel="stylesheet" href="/assets/styles.css" />
+  <link rel="stylesheet" href="/assets/styles.css?v=2" />
 </head>
 <body class="passport-body">
   <header class="passport-topbar">
