@@ -5,42 +5,53 @@
 {% endcomment %}
 
 {% assign vp = product.metafields.kredopass.compliance_passport.value %}
+{% assign fallback_heading = 'kredopass.heading' | t %}
+{% assign custom_heading = block.settings.heading | strip %}
+{% if custom_heading != blank and custom_heading != 'Produktsicherheit (GPSR) & EU-Produktpass' %}
+  {% assign resolved_heading = custom_heading %}
+{% else %}
+  {% assign resolved_heading = fallback_heading %}
+{% endif %}
 
-{% if vp != blank %}
-<details class="kp-compliance-panel" {% if block.settings.open_by_default %}open{% endif %}>
+{% if vp != blank or request.design_mode %}
+<details class="kp-compliance-panel" {% if block.settings.open_by_default or request.design_mode %}open{% endif %}>
   <summary class="kp-compliance-summary">
-    <span>{{ block.settings.heading | default: 'kredopass.heading' | t }}</span>
+    <span>{{ resolved_heading | escape }}</span>
     <span class="kp-chevron" aria-hidden="true">+</span>
   </summary>
 
   <div class="kp-compliance-body">
-    {% if vp.gpsr != blank %}
-      <div class="kp-section">
-        <div class="kp-section-title">{{ 'kredopass.gpsr_title' | t }}</div>
-        {% if vp.gpsr.manufacturerName != blank %}
-          <p><strong>{{ 'kredopass.manufacturer' | t }}:</strong> {{ vp.gpsr.manufacturerName | escape }}</p>
-        {% endif %}
-        {% if vp.gpsr.manufacturerAddress != blank %}
-          <p><strong>{{ 'kredopass.address' | t }}:</strong> {{ vp.gpsr.manufacturerAddress | escape }}</p>
-        {% endif %}
-        {% if vp.gpsr.manufacturerEmail != blank %}
-          <p><strong>{{ 'kredopass.contact' | t }}:</strong> {{ vp.gpsr.manufacturerEmail | escape }}</p>
-        {% endif %}
-        {% if vp.gpsr.euResponsiblePerson != blank %}
-          <p><strong>{{ 'kredopass.eu_rp' | t }}:</strong> {{ vp.gpsr.euResponsiblePerson | escape }}</p>
-        {% endif %}
-        {% if vp.gpsr.safetyWarnings != blank %}
-          <p class="kp-warning"><strong>{{ 'kredopass.safety' | t }}:</strong> {{ vp.gpsr.safetyWarnings | escape }}</p>
-        {% endif %}
-      </div>
-    {% endif %}
+    {% if vp != blank %}
+      {% if vp.gpsr != blank %}
+        <div class="kp-section">
+          <div class="kp-section-title">{{ 'kredopass.gpsr_title' | t }}</div>
+          {% if vp.gpsr.manufacturerName != blank %}
+            <p><strong>{{ 'kredopass.manufacturer' | t }}:</strong> {{ vp.gpsr.manufacturerName | escape }}</p>
+          {% endif %}
+          {% if vp.gpsr.manufacturerAddress != blank %}
+            <p><strong>{{ 'kredopass.address' | t }}:</strong> {{ vp.gpsr.manufacturerAddress | escape }}</p>
+          {% endif %}
+          {% if vp.gpsr.manufacturerEmail != blank %}
+            <p><strong>{{ 'kredopass.contact' | t }}:</strong> {{ vp.gpsr.manufacturerEmail | escape }}</p>
+          {% endif %}
+          {% if vp.gpsr.euResponsiblePerson != blank %}
+            <p><strong>{{ 'kredopass.eu_rp' | t }}:</strong> {{ vp.gpsr.euResponsiblePerson | escape }}</p>
+          {% endif %}
+          {% if vp.gpsr.safetyWarnings != blank %}
+            <p class="kp-warning"><strong>{{ 'kredopass.safety' | t }}:</strong> {{ vp.gpsr.safetyWarnings | escape }}</p>
+          {% endif %}
+        </div>
+      {% endif %}
 
-    {% if block.settings.show_passport_link and vp.passportUrl != blank %}
-      <div class="kp-passport-row">
-        <a href="{{ vp.passportUrl | escape }}" target="_blank" rel="noopener noreferrer" class="kp-passport-link">
-          {{ 'kredopass.open_passport' | t }} →
-        </a>
-      </div>
+      {% if block.settings.show_passport_link and vp.passportUrl != blank %}
+        <div class="kp-passport-row">
+          <a href="{{ vp.passportUrl | escape }}" target="_blank" rel="noopener noreferrer" class="kp-passport-link">
+            {{ 'kredopass.open_passport' | t }} →
+          </a>
+        </div>
+      {% endif %}
+    {% else %}
+      <p>{{ 'kredopass.preview_note' | t }}</p>
     {% endif %}
   </div>
 </details>
@@ -84,31 +95,31 @@
     {
       "type": "text",
       "id": "heading",
-      "label": "Überschrift / Heading",
-      "default": "Produktsicherheit (GPSR) & EU-Produktpass"
+      "label": "Custom heading (optional)",
+      "placeholder": "Product Safety (GPSR) & EU Product Passport"
     },
     {
       "type": "checkbox",
       "id": "open_by_default",
-      "label": "Standardmäßig aufgeklappt / Open by default",
+      "label": "Open by default",
       "default": false
     },
     {
       "type": "checkbox",
       "id": "show_passport_link",
-      "label": "Link zum Digitalen Produktpass anzeigen",
+      "label": "Show Digital Product Passport link",
       "default": true
     },
     {
       "type": "color",
       "id": "bg_color",
-      "label": "Hintergrundfarbe",
+      "label": "Background color",
       "default": "#fafaf7"
     },
     {
       "type": "color",
       "id": "border_color",
-      "label": "Rahmenfarbe",
+      "label": "Border color",
       "default": "#dfe2dc"
     }
   ]
