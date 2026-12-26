@@ -6,10 +6,12 @@ import {
   randomToken,
   verifyHmacSha256Base64,
   verifyShopifyQueryHmac,
+  verifyShopifySessionTokenJwt,
 } from "../db/crypto.js";
 import {
   createShopifySubscription,
   exchangeExpiringOfflineToken,
+  exchangeSessionTokenForOfflineToken,
   fetchShopProductsGraphQL,
 } from "./client.js";
 import { PlanTier } from "./plans.js";
@@ -26,10 +28,143 @@ export interface ShopifyRoutesDeps {
   rescanShop: (shopDomain: string) => Promise<void>;
 }
 
+async function syncShopProductsInitial(
+  deps: ShopifyRoutesDeps,
+  shop: string
+): Promise<number> {
+  const now = new Date().toISOString();
+  const shopShort = shop.replace(/\.myshopify\.com$/, "");
+  const products = await fetchShopProductsGraphQL(deps.db, shop, 50);
+  for (const p of products) {
+    const numericId = p.id.split("/").pop() || randomToken(8);
+    const id = `prod_${shopShort}_${numericId}`;
+    const slug = `kp-${shopShort.slice(0, 12)}-${p.handle.slice(0, 28)}-${numericId.slice(-4)}`;
+    const sku = p.variants.nodes[0]?.sku || "";
+    const gtin = p.variants.nodes[0]?.barcode || "";
+    await deps.db.execute(
+      `INSERT INTO products (
+        id, shop_domain, shopify_product_id, handle, title, vendor, product_type,
+        body_html, sku, gtin, image_url, passport_slug, last_scanned_at
+      ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
+      ON CONFLICT (id) DO UPDATE SET
+        title = EXCLUDED.title,
+        vendor = EXCLUDED.vendor,
+        product_type = EXCLUDED.product_type,
+        body_html = EXCLUDED.body_html,
+        sku = EXCLUDED.sku,
+        gtin = EXCLUDED.gtin`,
+      [
+        id,
+        shop,
+        p.id,
+        p.handle,
+        p.title,
+        p.vendor || "",
+        p.productType || "",
+        p.descriptionHtml || "",
+        sku,
+        gtin,
+        p.featuredImage?.url || "",
+        slug,
+        now,
+      ]
+    );
+  }
+  await deps.rescanShop(shop);
+  return products.length;
+}
+
 export function createShopifyRouter(deps: ShopifyRoutesDeps): Router {
   const router = Router();
 
-  // 1. OAuth Install Start (requests Expiring Offline Access Token per 2027 Shopify rule)
+  // 0. Shopify-Managed Installation Token Exchange (2026 Built for Shopify standard)
+  router.post("/auth/session-exchange", async (req: Request, res: Response) => {
+    try {
+      if (!config.shopifyApiKey || !config.shopifyApiSecret) {
+        res.json({ ok: true, mode: "demo" });
+        return;
+      }
+
+      const authHeader = String(req.headers.authorization || "");
+      const bodyToken = String((req.body as { idToken?: string })?.idToken || "").trim();
+      const idToken = authHeader.startsWith("Bearer ")
+        ? authHeader.slice(7).trim()
+        : bodyToken;
+
+      if (!idToken) {
+        res.status(401).json({ error: "Missing Shopify session token." });
+        return;
+      }
+
+      const verified = verifyShopifySessionTokenJwt(
+        idToken,
+        config.shopifyApiSecret,
+        config.shopifyApiKey
+      );
+      if (!verified?.shop || !isValidShopifyDomain(verified.shop.toLowerCase())) {
+        res.status(401).json({ error: "Invalid Shopify session token." });
+        return;
+      }
+
+      const shop = verified.shop.toLowerCase();
+      const existing = await deps.db.queryOne<{ shop_domain: string; access_token_enc: string }>(
+        `SELECT shop_domain, access_token_enc FROM shops WHERE shop_domain = $1`,
+        [shop]
+      );
+
+      if (!existing || !existing.access_token_enc) {
+        const tokenResult = await exchangeSessionTokenForOfflineToken(shop, idToken);
+        const now = new Date().toISOString();
+        const shopShort = shop.replace(/\.myshopify\.com$/, "");
+        const vaultEmail = `docs-${shopShort}@${config.inboundVaultDomain}`;
+
+        await deps.db.execute(
+          `INSERT INTO shops (
+            shop_domain, shop_name, access_token_enc, refresh_token_enc, token_expires_at,
+            scopes, plan_tier, watcher_enabled, inbound_vault_email, locale, installed_at, updated_at
+          ) VALUES ($1,$2,$3,$4,$5,$6,'free',1,$7,'de',$8,$8)
+          ON CONFLICT (shop_domain) DO UPDATE SET
+            access_token_enc = EXCLUDED.access_token_enc,
+            refresh_token_enc = EXCLUDED.refresh_token_enc,
+            token_expires_at = EXCLUDED.token_expires_at,
+            scopes = EXCLUDED.scopes,
+            updated_at = EXCLUDED.updated_at`,
+          [
+            shop,
+            shopShort,
+            encryptSecret(tokenResult.accessToken, config.encryptionKey),
+            encryptSecret(tokenResult.refreshToken, config.encryptionKey),
+            tokenResult.expiresAt,
+            tokenResult.scope,
+            vaultEmail,
+            now,
+          ]
+        );
+
+        await appendAuditLog(deps.db, shop, "SHOP_MANAGED_INSTALLED", "shopify_token_exchange", {
+          tokenType: tokenResult.expiresAt ? "expiring_offline" : "offline",
+          expiresAt: tokenResult.expiresAt || null,
+        });
+
+        let syncedCount = 0;
+        try {
+          syncedCount = await syncShopProductsInitial(deps, shop);
+        } catch (syncErr) {
+          console.error(`[KredoPass] Initial token-exchange sync failed for ${shop}:`, syncErr);
+        }
+
+        res.json({ ok: true, shop, newlyInstalled: true, syncedProducts: syncedCount });
+        return;
+      }
+
+      res.json({ ok: true, shop, newlyInstalled: false });
+    } catch (err) {
+      console.error("[KredoPass] Session token exchange error:", err);
+      res.status(500).json({ error: "Shopify session authentication failed." });
+    }
+  });
+
+  // 1. OAuth Install Start (fallback for standalone/direct installs)
   router.get("/auth/install", (req: Request, res: Response) => {
     const shop = String(req.query.shop || "").trim().toLowerCase();
     if (!isValidShopifyDomain(shop)) {
@@ -113,49 +248,9 @@ export function createShopifyRouter(deps: ShopifyRoutesDeps): Router {
       });
 
       // Kick off initial background product import + compliance scan
-      void (async () => {
-        try {
-          const products = await fetchShopProductsGraphQL(deps.db, shop, 50);
-          for (const p of products) {
-            const numericId = p.id.split("/").pop() || randomToken(8);
-            const id = `prod_${shopShort}_${numericId}`;
-            const slug = `kp-${shopShort.slice(0, 12)}-${p.handle.slice(0, 28)}-${numericId.slice(-4)}`;
-            const sku = p.variants.nodes[0]?.sku || "";
-            const gtin = p.variants.nodes[0]?.barcode || "";
-            await deps.db.execute(
-              `INSERT INTO products (
-                id, shop_domain, shopify_product_id, handle, title, vendor, product_type,
-                body_html, sku, gtin, image_url, passport_slug, last_scanned_at
-              ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
-              ON CONFLICT (id) DO UPDATE SET
-                title = EXCLUDED.title,
-                vendor = EXCLUDED.vendor,
-                product_type = EXCLUDED.product_type,
-                body_html = EXCLUDED.body_html,
-                sku = EXCLUDED.sku,
-                gtin = EXCLUDED.gtin`,
-              [
-                id,
-                shop,
-                p.id,
-                p.handle,
-                p.title,
-                p.vendor || "",
-                p.productType || "",
-                p.descriptionHtml || "",
-                sku,
-                gtin,
-                p.featuredImage?.url || "",
-                slug,
-                now,
-              ]
-            );
-          }
-          await deps.rescanShop(shop);
-        } catch (err) {
-          console.error(`[KredoPass] Initial sync failed for ${shop}:`, err);
-        }
-      })();
+      void syncShopProductsInitial(deps, shop).catch((err) => {
+        console.error(`[KredoPass] Initial sync failed for ${shop}:`, err);
+      });
 
       const host = queryRecord.host || "";
       res.redirect(`/app?shop=${encodeURIComponent(shop)}&host=${encodeURIComponent(host)}`);

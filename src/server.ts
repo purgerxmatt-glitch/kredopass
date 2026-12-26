@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import express, { Request, Response } from "express";
@@ -75,7 +76,19 @@ export async function createApp(overrideSqlitePath?: string): Promise<{
     res.sendFile(path.join(publicDir, "index.html"));
   });
 
-  app.get("/app", (_req: Request, res: Response) => {
+  const appHtmlTemplate = fs.readFileSync(path.join(publicDir, "app.html"), "utf8");
+  app.get("/app", (req: Request, res: Response) => {
+    const isShopifyContext = Boolean(req.query.shop || req.query.host || req.query.embedded || req.query.id_token);
+    if (config.shopifyApiKey && isShopifyContext) {
+      const safeKey = config.shopifyApiKey.replace(/[^a-zA-Z0-9_-]/g, "");
+      const bridgeHead =
+        `<head>\n` +
+        `  <meta name="shopify-api-key" content="${safeKey}" />\n` +
+        `  <script src="https://cdn.shopify.com/shopifycloud/app-bridge.js"></script>`;
+      res.setHeader("Content-Type", "text/html; charset=utf-8");
+      res.send(appHtmlTemplate.replace("<head>", bridgeHead));
+      return;
+    }
     res.sendFile(path.join(publicDir, "app.html"));
   });
 

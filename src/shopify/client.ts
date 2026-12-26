@@ -71,6 +71,70 @@ export async function exchangeExpiringOfflineToken(
 }
 
 /**
+ * Exchanges a Shopify App Bridge Session Token (id_token) for an expiring offline Admin API
+ * access token under Shopify-Managed Installation (2026 Built for Shopify standard).
+ */
+export async function exchangeSessionTokenForOfflineToken(
+  shop: string,
+  sessionToken: string
+): Promise<{
+  accessToken: string;
+  refreshToken: string;
+  expiresAt: string;
+  scope: string;
+}> {
+  const sendExchange = async (withExpiring: boolean) => {
+    const payload: Record<string, unknown> = {
+      client_id: config.shopifyApiKey,
+      client_secret: config.shopifyApiSecret,
+      grant_type: "urn:ietf:params:oauth:grant-type:token-exchange",
+      subject_token: sessionToken,
+      subject_token_type: "urn:ietf:params:oauth:token-type:id_token",
+      requested_token_type: "urn:shopify:params:oauth:token-type:offline-access-token",
+    };
+    if (withExpiring) payload.expiring = 1;
+    return fetch(`https://${shop}/admin/oauth/access_token`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(payload),
+    });
+  };
+
+  let res = await sendExchange(true);
+  if (!res.ok) {
+    const firstErr = await res.text();
+    if (/expiring/i.test(firstErr)) {
+      res = await sendExchange(false);
+    } else {
+      throw new Error(`Shopify token exchange failed (${res.status}): ${firstErr}`);
+    }
+  }
+  if (!res.ok) {
+    const body = await res.text();
+    throw new Error(`Shopify token exchange failed (${res.status}): ${body}`);
+  }
+
+  const data = (await res.json()) as {
+    access_token: string;
+    refresh_token?: string;
+    expires_in?: number;
+    scope?: string;
+  };
+
+  const expiresInSec = data.expires_in ?? 0;
+  const expiresAt = expiresInSec > 0
+    ? new Date(Date.now() + expiresInSec * 1000).toISOString()
+    : "";
+
+  return {
+    accessToken: data.access_token,
+    refreshToken: data.refresh_token || "",
+    expiresAt,
+    scope: data.scope || config.shopifyScopes.join(","),
+  };
+}
+
+/**
  * Automatically refreshes an expiring Shopify offline token before it expires.
  */
 export async function getValidShopifyAccessToken(

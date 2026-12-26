@@ -28,8 +28,27 @@
     return `${path}${sep}shop=${encodeURIComponent(activeShop)}`;
   }
 
+  const initialIdToken = params.get("id_token") || "";
+
+  async function getShopifySessionToken() {
+    try {
+      if (window.shopify && typeof window.shopify.idToken === "function") {
+        const tok = await window.shopify.idToken();
+        if (tok) return tok;
+      }
+    } catch {
+      // Fallback to URL id_token if outside Shopify Admin
+    }
+    return initialIdToken || "";
+  }
+
   async function apiFetch(path, options = {}) {
-    const res = await fetch(apiUrl(path), options);
+    const headers = new Headers(options.headers || {});
+    const token = await getShopifySessionToken();
+    if (token && !headers.has("Authorization")) {
+      headers.set("Authorization", `Bearer ${token}`);
+    }
+    const res = await fetch(apiUrl(path), { ...options, headers });
     const rawText = await res.text();
     let data = {};
     try {
@@ -39,6 +58,20 @@
     }
     if (!res.ok) throw new Error(data.error || "Anfrage fehlgeschlagen");
     return data;
+  }
+
+  async function bootstrapEmbeddedShop() {
+    const token = await getShopifySessionToken();
+    if (!token) return;
+    try {
+      await apiFetch("/api/auth/session-exchange", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ idToken: token }),
+      });
+    } catch (err) {
+      console.warn("[KredoPass] Session exchange skipped/failed:", err.message);
+    }
   }
 
   function statusChip(val) {
@@ -574,5 +607,8 @@
     showToast(e.target.checked ? "Hintergrund-Wächter aktiviert." : "Hintergrund-Wächter pausiert.");
   });
 
-  loadOverview();
+  (async () => {
+    await bootstrapEmbeddedShop();
+    await loadOverview();
+  })();
 })();
