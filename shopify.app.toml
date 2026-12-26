@@ -1,44 +1,41 @@
-# Shopify App Configuration — KredoPass (2026/2027 Security Compliant)
-# Run `shopify app deploy` once linked to your Shopify Partner account.
+# Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
 
 client_id = "790415b7b0edb2deec865548ddd37c4f"
 name = "KredoPass: EU Compliance & DPP"
 application_url = "https://app.kredopass.com/app"
 embedded = true
-handle = "kredopass-eu-compliance"
+handle = "kredopass-eu-compliance-dpp"
 
 [build]
 automatically_update_urls_on_dev = true
-include_config_on_deploy = true
 
 [webhooks]
 api_version = "2026-10"
 
   [[webhooks.subscriptions]]
-  topics = [ "app/uninstalled" ]
-  uri = "/api/webhooks/app-uninstalled"
-
-  [[webhooks.subscriptions]]
-  topics = [ "products/create", "products/update" ]
-  uri = "/api/webhooks/products"
-
-  [[webhooks.subscriptions]]
-  compliance_topics = [ "customers/data_request", "customers/redact", "shop/redact" ]
   uri = "/api/webhooks/compliance"
+  compliance_topics = [ "customers/data_request", "customers/redact", "shop/redact" ]
+
+  [[webhooks.subscriptions]]
+  uri = "/api/webhooks/app-uninstalled"
+  topics = [ "app/uninstalled" ]
+
+  [[webhooks.subscriptions]]
+  uri = "/api/webhooks/products"
+  topics = [ "products/create", "products/update" ]
 
 [access_scopes]
-# Minimal scopes — zero customer PII required (faster Shopify review & higher merchant trust)
+# Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
 scopes = "read_products,write_products,read_content,write_content,read_metaobjects,write_metaobjects"
+optional_scopes = [ ]
+use_legacy_install_flow = false
 
 [auth]
-redirect_urls = [
-  "https://app.kredopass.com/api/auth/callback"
-]
-
-[app_proxy]
-url = "https://app.kredopass.com/proxy/passport"
-subpath = "kredopass"
-prefix = "apps"
+redirect_urls = [ "https://app.kredopass.com/api/auth/callback" ]
 
 [pos]
 embedded = false
+
+[legal_compliance]
+buyer_privacy_policy_url = "https://app.kredopass.com/privacy"
+buyer_terms_of_service_url = "https://app.kredopass.com/terms"
