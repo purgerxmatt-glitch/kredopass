@@ -24,3 +24,7 @@
         }
     }
 }
+
+kredopass.com, www.kredopass.com {
+    redir https://app.kredopass.com{uri} permanent
+}
